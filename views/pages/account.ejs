@@ -1,0 +1,67 @@
+<%- layout('../layouts/main') %>
+<% currentPage = "account" %>
+<div class="container account-layout">
+  <aside class="account-sidebar">
+    <div class="account-user-card">
+      <div class="account-avatar"><%= user.username.charAt(0).toUpperCase() %></div>
+      <div class="account-user-name"><%= user.username %></div>
+      <div class="account-user-email"><%= user.email %></div>
+    </div>
+    <nav class="account-nav">
+      <a href="/account" class="acc-link active"><i class="fas fa-home"></i> Tableau de bord</a>
+      <a href="/account/orders" class="acc-link"><i class="fas fa-box"></i> Mes commandes</a>
+      <a href="/account/wishlist" class="acc-link"><i class="fas fa-heart"></i> Ma liste de souhaits</a>
+      <a href="#profile-section" class="acc-link"><i class="fas fa-user-edit"></i> Mon profil</a>
+      <a href="/auth/logout" class="acc-link acc-logout"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+    </nav>
+  </aside>
+  <div class="account-main">
+    <div class="account-welcome">
+      <h1>Bonjour, <%= user.username %> 👋</h1>
+      <p>Bienvenue dans votre espace personnel.</p>
+    </div>
+    <div class="account-stats-row">
+      <div class="acc-stat"><div class="acc-stat-val"><%= orders ? orders.length : 0 %></div><div class="acc-stat-label">Commandes</div></div>
+      <div class="acc-stat"><div class="acc-stat-val"><%= wishlist ? wishlist.length : 0 %></div><div class="acc-stat-label">Favoris</div></div>
+    </div>
+
+    <% if (orders && orders.length) { %>
+    <div class="account-section">
+      <div class="account-section-header"><h2>Dernières commandes</h2><a href="/account/orders">Voir tout</a></div>
+      <div class="orders-mini-list">
+        <% orders.slice(0,3).forEach(o => { %>
+        <div class="order-mini-item">
+          <div><span class="order-num">#<%= o.order_number %></span></div>
+          <div><%= parseInt(o.total_amount||0).toLocaleString() %> CFA</div>
+          <div><span class="status-badge status-<%= o.status %>"><%= o.status %></span></div>
+          <div><%= new Date(o.created_at).toLocaleDateString('fr-FR') %></div>
+        </div>
+        <% }) %>
+      </div>
+    </div>
+    <% } %>
+
+    <div class="account-section" id="profile-section">
+      <div class="account-section-header"><h2>Mon profil</h2></div>
+      <form action="/account/profile" method="POST" class="profile-form">
+        <div class="form-row-2">
+          <div class="form-group"><label>Nom</label><input type="text" name="username" value="<%= user.username %>" required class="form-input"></div>
+          <div class="form-group"><label>Téléphone</label><input type="text" name="phone" class="form-input" placeholder="+237..."></div>
+        </div>
+        <div class="form-group"><label>Adresse de livraison</label><textarea name="address" rows="3" class="form-input" placeholder="Votre adresse complète..."></textarea></div>
+        <div class="form-group"><label>Bio</label><textarea name="bio" rows="2" class="form-input"></textarea></div>
+        <button type="submit" class="btn-primary">Mettre à jour</button>
+      </form>
+      <hr style="border-color:#eee;margin:28px 0">
+      <h3 style="margin-bottom:16px">Changer le mot de passe</h3>
+      <form action="/account/password" method="POST" class="profile-form">
+        <div class="form-row-2">
+          <div class="form-group"><label>Mot de passe actuel</label><input type="password" name="current_password" required class="form-input"></div>
+          <div class="form-group"><label>Nouveau mot de passe</label><input type="password" name="new_password" required minlength="6" class="form-input"></div>
+        </div>
+        <div class="form-group"><label>Confirmer</label><input type="password" name="confirm_password" required class="form-input"></div>
+        <button type="submit" class="btn-primary">Changer le mot de passe</button>
+      </form>
+    </div>
+  </div>
+</div>

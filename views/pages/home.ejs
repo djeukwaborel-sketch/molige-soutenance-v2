@@ -1,0 +1,278 @@
+<%- layout('../layouts/main') %>
+<% currentPage = "home"; %>
+
+<script>
+  const currentPageClient = 'home';
+
+  function renderStars(rating) {
+    let s = '';
+    for (let i = 1; i <= 5; i++) {
+      s += i <= Math.round(rating) ? '★' : '☆';
+    }
+    return s;
+  }
+
+  function finalPrice(price, discount) {
+    return (price * (1 - (discount || 0) / 100)).toFixed(0);
+  }
+</script>
+
+<!-- HERO CAROUSEL -->
+<section class="hero">
+  <div class="hero-slides" id="hero-slides">
+    <div class="hero-slide active" style="background-image:url('https://images.unsplash.com/photo-1509440159596-0249088772ff?w=1400&q=80')">
+      <div class="hero-overlay"></div>
+      <div class="container hero-content">
+        <div class="hero-label">Collection Signature</div>
+        <h1 class="hero-title">Améliorants <span>VITAL</span></h1>
+        <p class="hero-sub">Le secret des boulangers professionnels — des textures parfaites, une conservation optimale.</p>
+        <div class="hero-actions">
+          <a href="/shop?category=5" class="btn-hero-primary">Découvrir</a>
+          <a href="/about" class="btn-hero-ghost">Notre histoire</a>
+        </div>
+      </div>
+    </div>
+    <div class="hero-slide" style="background-image:url('https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=1400&q=80')">
+      <div class="hero-overlay"></div>
+      <div class="container hero-content">
+        <div class="hero-label">Boissons Artisanales</div>
+        <h1 class="hero-title">Sirops <span>CANA</span></h1>
+        <p class="hero-sub">Menthe, grenadine, citron, ananas — des saveurs naturelles pour sublimer vos créations.</p>
+        <div class="hero-actions">
+          <a href="/shop?category=2" class="btn-hero-primary">Explorer</a>
+          <a href="/contact" class="btn-hero-ghost">Nous contacter</a>
+        </div>
+      </div>
+    </div>
+    <div class="hero-slide" style="background-image:url('https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=1400&q=80')">
+      <div class="hero-overlay"></div>
+      <div class="container hero-content">
+        <div class="hero-label">Confitures Maison</div>
+        <h1 class="hero-title">Confitures <span>Artisanales</span></h1>
+        <p class="hero-sub">Ananas, papaye, mangue — des fruits locaux transformés avec savoir-faire traditionnel.</p>
+        <div class="hero-actions">
+          <a href="/shop?category=3" class="btn-hero-primary">Voir la gamme</a>
+          <a href="/shop" class="btn-hero-ghost">Toute la boutique</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-controls">
+    <button class="hero-prev" id="hero-prev"><i class="fas fa-chevron-left"></i></button>
+    <div class="hero-dots" id="hero-dots">
+      <button class="hero-dot active" data-index="0"></button>
+      <button class="hero-dot" data-index="1"></button>
+      <button class="hero-dot" data-index="2"></button>
+    </div>
+    <button class="hero-next" id="hero-next"><i class="fas fa-chevron-right"></i></button>
+  </div>
+</section>
+
+<!-- FEATURES BAR -->
+<section class="features-bar">
+  <div class="container">
+    <div class="features-grid">
+      <div class="feature-item">
+        <div class="feature-icon"><i class="fas fa-truck-fast"></i></div>
+        <div><div class="feature-title">Livraison Rapide</div><div class="feature-sub">Douala & environs</div></div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon"><i class="fas fa-award"></i></div>
+        <div><div class="feature-title">Qualité Garantie</div><div class="feature-sub">Produits certifiés</div></div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon"><i class="fas fa-shield-halved"></i></div>
+        <div><div class="feature-title">Paiement Sécurisé</div><div class="feature-sub">Transactions protégées</div></div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon"><i class="fas fa-headset"></i></div>
+        <div><div class="feature-title">Support 6j/7</div><div class="feature-sub">Lun–Sam 8h–18h</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<% if (categories && categories.length) { %>
+<section class="home-section">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-label">Explorer</div>
+      <h2 class="section-title">Nos Catégories</h2>
+    </div>
+    <div class="categories-grid">
+      <% categories.slice(0,6).forEach((cat, i) => { %>
+      <a href="/shop?category=<%= cat.id %>" class="category-card" style="--delay:<%=i*0.05%>s">
+        <div class="category-icon"><i class="fas <%= cat.icon || 'fa-box' %>"></i></div>
+        <div class="category-name"><%= cat.name %></div>
+      </a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- FEATURED PRODUCTS -->
+<% if (featured && featured.length) { %>
+<section class="home-section home-section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-label">Sélection</div>
+      <h2 class="section-title">Produits Vedettes</h2>
+      <a href="/shop?type=featured" class="section-link">Voir tout <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div class="products-grid">
+      <% featured.forEach((p, i) => { %>
+      <%- include('../partials/product-card', { product: p, index: i }) %>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- PROMO BANNER -->
+<section class="promo-banner">
+  <div class="container">
+    <div class="promo-banner-inner">
+      <div class="promo-banner-text">
+        <div class="promo-banner-label">Offre exclusive</div>
+        <h2>Jusqu'à <span>-20%</span> sur nos levures chimiques</h2>
+        <p>Profitez de nos promotions du mois sur une sélection de produits VITAL. Offre limitée.</p>
+        <a href="/shop?sort=discount" class="btn-promo">Profiter de l'offre</a>
+      </div>
+      <div class="promo-banner-visual">
+        <img src="https://www.moligesarl.com/img/cake-feature/UB/1.png" alt="Levure Chimique" onerror="this.style.display='none'">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BESTSELLERS -->
+<% if (bestsellers && bestsellers.length) { %>
+<section class="home-section">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-label">Populaires</div>
+      <h2 class="section-title">Meilleures Ventes</h2>
+      <a href="/shop?type=bestseller" class="section-link">Voir tout <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div class="products-grid">
+      <% bestsellers.forEach((p, i) => { %>
+      <%- include('../partials/product-card', { product: p, index: i }) %>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- DEALS -->
+<% if (deals && deals.length) { %>
+<section class="home-section home-section-deals">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-label">🔥 Limité</div>
+      <h2 class="section-title" style="color:var(--rouge)">Offres du Moment</h2>
+      <a href="/shop?type=deal" class="section-link">Voir tout <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div class="deals-slider-wrap">
+      <button class="slider-btn prev" id="deals-prev"><i class="fas fa-chevron-left"></i></button>
+      <div class="deals-slider" id="deals-slider">
+        <% deals.forEach(p => { %>
+        <div class="deal-card">
+          <div class="deal-badge">-<%= p.discount || 0 %>%</div>
+          <a href="/product/<%= p.slug %>">
+            <img src="<%= p.image_url %>" alt="<%= p.name %>" class="deal-img" onerror="this.src='https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=300'">
+          </a>
+          <div class="deal-info">
+            <div class="deal-name"><%= p.name %></div>
+            <div class="deal-prices">
+              <span class="deal-price-current"><%= parseInt(p.price * (1-(p.discount||0)/100)).toLocaleString() %> CFA</span>
+              <% if(p.discount > 0) { %><span class="deal-price-old"><%= parseInt(p.price).toLocaleString() %> CFA</span><% } %>
+            </div>
+            <button class="btn-deal-cart" data-id="<%= p.id %>" data-name="<%= p.name %>" data-price="<%= p.price %>" data-discount="<%= p.discount %>" data-stock="<%= p.stock %>" data-img="<%= p.image_url %>">
+              <i class="fas fa-cart-plus"></i> Ajouter
+            </button>
+          </div>
+        </div>
+        <% }) %>
+      </div>
+      <button class="slider-btn next" id="deals-next"><i class="fas fa-chevron-right"></i></button>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- WHY US -->
+<section class="home-section home-section-alt">
+  <div class="container">
+    <div class="section-head centered">
+      <div class="section-label">Notre engagement</div>
+      <h2 class="section-title">Pourquoi choisir MOLIGE ?</h2>
+    </div>
+    <div class="why-grid">
+      <div class="why-card">
+        <div class="why-number">35+</div>
+        <h3>Années d'expérience</h3>
+        <p>Depuis 1989, nous accompagnons les professionnels de la boulangerie et pâtisserie au Cameroun.</p>
+      </div>
+      <div class="why-card">
+        <div class="why-number">500+</div>
+        <h3>Clients satisfaits</h3>
+        <p>Des boulangers, pâtissiers et restaurateurs nous font confiance chaque jour pour leurs approvisionnements.</p>
+      </div>
+      <div class="why-card">
+        <div class="why-number">50+</div>
+        <h3>Produits référencés</h3>
+        <p>Une gamme complète d'ingrédients professionnels sélectionnés avec soin pour leur qualité.</p>
+      </div>
+      <div class="why-card">
+        <div class="why-number">100%</div>
+        <h3>Qualité garantie</h3>
+        <p>Tous nos produits sont rigoureusement sélectionnés et contrôlés avant d'être mis en vente.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+// Hero Carousel
+(function() {
+  let current = 0;
+  const slides = document.querySelectorAll('.hero-slide');
+  const dots = document.querySelectorAll('.hero-dot');
+  const total = slides.length;
+  let timer;
+
+  function goTo(n) {
+    slides[current].classList.remove('active');
+    dots[current].classList.remove('active');
+    current = (n + total) % total;
+    slides[current].classList.add('active');
+    dots[current].classList.add('active');
+    resetTimer();
+  }
+
+  function resetTimer() {
+    clearInterval(timer);
+    timer = setInterval(() => goTo(current + 1), 5500);
+  }
+
+  document.getElementById('hero-prev')?.addEventListener('click', () => goTo(current - 1));
+  document.getElementById('hero-next')?.addEventListener('click', () => goTo(current + 1));
+  dots.forEach(d => d.addEventListener('click', () => goTo(parseInt(d.dataset.index))));
+  resetTimer();
+
+  // Deals slider
+  const dealsSlider = document.getElementById('deals-slider');
+  document.getElementById('deals-prev')?.addEventListener('click', () => dealsSlider?.scrollBy({ left: -300, behavior: 'smooth' }));
+  document.getElementById('deals-next')?.addEventListener('click', () => dealsSlider?.scrollBy({ left: 300, behavior: 'smooth' }));
+
+  // Deal cart buttons
+  document.querySelectorAll('.btn-deal-cart').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const { id, name, price, discount, stock, img } = btn.dataset;
+      window.addToCart && window.addToCart(id, name, parseFloat(price), parseInt(discount), parseInt(stock), img);
+    });
+  });
+})();
+</script>

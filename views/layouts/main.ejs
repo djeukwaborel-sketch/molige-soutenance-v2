@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title : 'MOLIGE SARL' %></title>
+  <meta name="description" content="MOLIGE SARL - Votre partenaire des Pâtissiers et Boulangers depuis 1989. Améliorants, levures, sirops, confitures artisanales.">
+  <link rel="icon" href="/images/favicon.ico" type="image/x-icon">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="/css/main.css">
+  
+  <%- typeof extraHead !== 'undefined' ? extraHead : '' %>
+</head>
+<body>
+
+<!-- FLASH NOTIFICATIONS -->
+<div id="toast-container" class="toast-container">
+  <% if (typeof success !== 'undefined' && success && success.length) { %>
+    <% success.forEach(msg => { %>
+      <div class="toast toast-success" data-auto-dismiss>
+        <i class="fas fa-check-circle"></i><span><%- msg %></span>
+        <button class="toast-close"><i class="fas fa-times"></i></button>
+      </div>
+    <% }) %>
+  <% } %>
+  <% if (typeof error !== 'undefined' && error && error.length) { %>
+    <% error.forEach(msg => { %>
+      <div class="toast toast-error" data-auto-dismiss>
+        <i class="fas fa-exclamation-circle"></i><span><%- msg %></span>
+        <button class="toast-close"><i class="fas fa-times"></i></button>
+      </div>
+    <% }) %>
+  <% } %>
+  <% if (typeof info !== 'undefined' && info && info.length) { %>
+    <% info.forEach(msg => { %>
+      <div class="toast toast-info" data-auto-dismiss>
+        <i class="fas fa-info-circle"></i><span><%- msg %></span>
+        <button class="toast-close"><i class="fas fa-times"></i></button>
+      </div>
+    <% }) %>
+  <% } %>
+</div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-inner container">
+    <div class="topbar-left">
+      <span><i class="fas fa-phone-alt"></i> +237 620 089 548</span>
+      <span><i class="fas fa-envelope"></i> contact@moligesarl.com</span>
+      <span class="topbar-promo"><i class="fas fa-truck"></i> Livraison rapide à Douala &amp; environs</span>
+    </div>
+    <div class="topbar-right">
+      <% if (user) { %>
+        <a href="/account"><i class="fas fa-user-circle"></i> <%= user.username %></a>
+        <% if (isAdmin) { %><a href="/admin" class="topbar-admin"><i class="fas fa-shield-alt"></i> Admin</a><% } %>
+        <a href="/auth/logout"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+      <% } else { %>
+        <a href="/auth/login"><i class="fas fa-sign-in-alt"></i> Connexion</a>
+        <a href="/auth/register"><i class="fas fa-user-plus"></i> Inscription</a>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN HEADER -->
+<header class="main-header" id="main-header">
+  <div class="header-inner container">
+    <!-- LOGO -->
+    <a href="/" class="logo">
+      <div class="logo-icon">
+        <img src="https://www.moligesarl.com/img/molige-icon.jpg" alt="MOLIGE" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <span style="display:none" class="logo-fallback">M</span>
+      </div>
+      <div class="logo-text">
+        <span class="logo-brand">MOLIGE</span>
+        <span class="logo-tagline">SARL</span>
+      </div>
+    </a>
+
+    <!-- SEARCH -->
+    <div class="header-search">
+      <form action="/search" method="GET" class="search-form">
+        <input type="text" name="q" id="search-input" placeholder="Rechercher un produit..." autocomplete="off" value="<%= typeof q !== 'undefined' ? q : '' %>">
+        <div class="search-suggestions" id="search-suggestions"></div>
+        <button type="submit" class="search-btn"><i class="fas fa-search"></i></button>
+      </form>
+    </div>
+
+    <!-- HEADER ACTIONS -->
+    <div class="header-actions">
+      <a href="<%= user ? '/account/wishlist' : '/auth/login' %>" class="action-btn" title="Favoris">
+        <i class="far fa-heart"></i>
+        <% if (wishCount > 0) { %><span class="action-badge"><%= wishCount %></span><% } %>
+      </a>
+      <a href="<%= user ? '/cart' : '/auth/login?redirect=/cart' %>" class="action-btn cart-btn" title="Panier">
+        <i class="fas fa-shopping-bag"></i>
+        <span class="action-badge" id="cart-badge"><%= cartCount %></span>
+      </a>
+      <% if (user) { %>
+        <a href="/account" class="action-btn" title="Mon Compte">
+          <div class="user-avatar-mini"><%= user.username.charAt(0).toUpperCase() %></div>
+        </a>
+      <% } else { %>
+        <a href="/auth/login" class="btn-header-login">Connexion</a>
+      <% } %>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <nav class="main-nav" id="main-nav">
+    <div class="nav-inner container">
+      <a href="/" class="nav-link <%= typeof currentPage !== 'undefined' && currentPage === 'home' ? 'active' : '' %>">Accueil</a>
+      <a href="/shop" class="nav-link <%= typeof currentPage !== 'undefined' && currentPage === 'shop' ? 'active' : '' %>">Boutique</a>
+      <div class="nav-dropdown">
+        <a href="/shop" class="nav-link">Catégories <i class="fas fa-chevron-down"></i></a>
+        <div class="dropdown-menu">
+          <a href="/shop?category=1" class="dropdown-item"><i class="fas fa-bread-slice"></i> Boulangerie & Pâtisserie</a>
+          <a href="/shop?category=2" class="dropdown-item"><i class="fas fa-mug-hot"></i> Boissons & Sirops</a>
+          <a href="/shop?category=3" class="dropdown-item"><i class="fas fa-jar"></i> Confitures</a>
+          <a href="/shop?category=4" class="dropdown-item"><i class="fas fa-leaf"></i> Épices & Aromates</a>
+          <a href="/shop?category=5" class="dropdown-item"><i class="fas fa-flask"></i> Levures & Améliorants</a>
+          <a href="/shop?category=6" class="dropdown-item"><i class="fas fa-cubes"></i> Sucres & Édulcorants</a>
+          <a href="/shop" class="dropdown-item dropdown-all"><i class="fas fa-th"></i> Tous les produits</a>
+        </div>
+      </div>
+      <a href="/shop?sort=newest" class="nav-link">Nouveautés</a>
+      <a href="/shop?type=deal" class="nav-link nav-promo">🔥 Promotions</a>
+      <a href="/about" class="nav-link <%= typeof currentPage !== 'undefined' && currentPage === 'about' ? 'active' : '' %>">À propos</a>
+      <a href="/contact" class="nav-link <%= typeof currentPage !== 'undefined' && currentPage === 'contact' ? 'active' : '' %>">Contact</a>
+    </div>
+  </nav>
+</header>
+
+<!-- MOBILE MENU OVERLAY -->
+<div class="mobile-overlay" id="mobile-overlay"></div>
+
+<!-- MAIN CONTENT -->
+<main id="main-content">
+  <%- body %>
+</main>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-top">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">
+            <div class="logo-icon small">
+              <img src="https://www.moligesarl.com/img/molige-icon.jpg" alt="MOLIGE" onerror="this.style.display='none'">
+            </div>
+            <div>
+              <div class="footer-brand-name">MOLIGE SARL</div>
+              <div class="footer-brand-sub">Depuis 1989</div>
+            </div>
+          </div>
+          <p class="footer-desc">Votre partenaire de confiance pour les Pâtissiers et Boulangers. Améliorants, levures chimiques, sirops et confitures artisanales de qualité professionnelle.</p>
+          <div class="footer-socials">
+            <a href="https://www.facebook.com/moligesarl" target="_blank" class="social-link" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+            <a href="https://www.instagram.com/moligesarl" target="_blank" class="social-link" title="Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="https://twitter.com/moligesarl" target="_blank" class="social-link" title="Twitter"><i class="fab fa-twitter"></i></a>
+            <a href="https://www.youtube.com/@moligesarl" target="_blank" class="social-link" title="YouTube"><i class="fab fa-youtube"></i></a>
+            <a href="https://www.tiktok.com/@moligesarl" target="_blank" class="social-link" title="TikTok"><i class="fab fa-tiktok"></i></a>
+            <a href="https://www.linkedin.com/company/moligesarl" target="_blank" class="social-link" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4 class="footer-title">Navigation</h4>
+          <ul class="footer-links">
+            <li><a href="/">Accueil</a></li>
+            <li><a href="/shop">Boutique</a></li>
+            <li><a href="/about">À propos</a></li>
+            <li><a href="/contact">Contact</a></li>
+            <li><a href="/shop?sort=newest">Nouveautés</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 class="footer-title">Aide & Support</h4>
+          <ul class="footer-links">
+            <li><a href="/contact">FAQ</a></li>
+            <li><a href="/contact">Livraison</a></li>
+            <li><a href="/contact">Retours</a></li>
+            <li><a href="/contact">Paiement sécurisé</a></li>
+            <li><a href="/contact">Service client</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 class="footer-title">Contact</h4>
+          <div class="footer-contact-items">
+            <div class="footer-contact-item">
+              <i class="fas fa-map-marker-alt"></i>
+              <span>Ndogbong, Douala — Cameroun</span>
+            </div>
+            <div class="footer-contact-item">
+              <i class="fas fa-phone-alt"></i>
+              <span>+237 620 089 548</span>
+            </div>
+            <div class="footer-contact-item">
+              <i class="fas fa-envelope"></i>
+              <span>contact@moligesarl.com</span>
+            </div>
+            <div class="footer-contact-item">
+              <i class="fas fa-clock"></i>
+              <span>Lun–Sam : 8h – 18h</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-col footer-newsletter-col">
+          <h4 class="footer-title">Newsletter</h4>
+          <p class="footer-newsletter-text">Recevez nos offres exclusives et nouveautés en avant-première.</p>
+          <form class="footer-newsletter-form" id="newsletter-form">
+            <input type="email" id="newsletter-email" placeholder="Votre adresse email" required>
+            <button type="submit"><i class="fas fa-paper-plane"></i></button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="container footer-bottom-inner">
+      <p>&copy; 2026 MOLIGE SARL®. Tous droits réservés.</p>
+      <div class="footer-legal">
+        <a href="/contact">Mentions légales</a>
+        <a href="/contact">CGV</a>
+        <a href="/contact">Confidentialité</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- WHATSAPP FLOAT -->
+<a href="https://wa.me/<%= whatsappNumber %>?text=Bonjour%20MOLIGE%2C%20j'aimerais%20des%20informations" class="whatsapp-float" target="_blank" title="WhatsApp">
+  <i class="fab fa-whatsapp"></i>
+</a>
+<button class="scroll-top" id="scroll-top" title="Retour en haut"><i class="fas fa-arrow-up"></i></button>
+
+<!-- MAIN JS -->
+<script src="/js/main.js"></script>
+<%- typeof extraScript !== 'undefined' ? extraScript : '' %>
+</body>
+</html>

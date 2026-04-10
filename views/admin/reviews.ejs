@@ -1,0 +1,54 @@
+<%- layout('../layouts/admin') %>
+<% currentPage = "reviews" %>
+<% currentPage = 'reviews'; breadcrumb = 'Avis clients'; %> %>
+
+<div class="admin-page-header">
+  <div><h1>Avis clients</h1></div>
+  <div class="header-filters">
+    <a href="/admin/reviews" class="btn-admin-ghost">Tous</a>
+    <a href="/admin/reviews?approved=0" class="btn-admin-secondary">En attente</a>
+    <a href="/admin/reviews?approved=1" class="btn-admin-ghost">Approuvés</a>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="reviews-admin-list">
+    <% if (reviews && reviews.length) { %>
+    <% reviews.forEach(r => { %>
+    <div class="review-admin-item <%= !r.is_approved ? 'review-pending' : '' %>">
+      <div class="review-admin-header">
+        <div class="review-user-info">
+          <div class="review-user-avatar"><%= r.User ? r.User.username.charAt(0).toUpperCase() : '?' %></div>
+          <div>
+            <strong><%= r.User ? r.User.username : 'Inconnu' %></strong>
+            <span>sur <a href="/product/<%= r.Product ? r.Product.slug : '#' %>"><%= r.Product ? r.Product.name : '—' %></a></span>
+          </div>
+        </div>
+        <div class="review-meta">
+          <div class="review-stars-sm">
+            <% for(let i=1;i<=5;i++) { %><i class="fas fa-star <%= i<=r.rating?'filled':'' %>"></i><% } %>
+          </div>
+          <span class="<%= r.is_approved ? 'badge-active' : 'badge-inactive' %>"><%= r.is_approved ? 'Approuvé' : 'En attente' %></span>
+        </div>
+      </div>
+      <% if (r.title) { %><div class="review-title-admin"><strong><%= r.title %></strong></div><% } %>
+      <p class="review-content-admin"><%= r.content %></p>
+      <div class="review-actions-admin">
+        <form action="/admin/reviews/<%= r.id %>?_method=PUT" method="POST" style="display:inline">
+          <input type="hidden" name="is_approved" value="<%= r.is_approved ? '0' : '1' %>">
+          <button type="submit" class="btn-sm <%= r.is_approved ? 'btn-sm-warning' : 'btn-sm-success' %>">
+            <i class="fas <%= r.is_approved ? 'fa-times' : 'fa-check' %>"></i>
+            <%= r.is_approved ? 'Désapprouver' : 'Approuver' %>
+          </button>
+        </form>
+        <form action="/admin/reviews/<%= r.id %>?_method=DELETE" method="POST" style="display:inline" onsubmit="return confirm('Supprimer cet avis ?')">
+          <button type="submit" class="btn-sm btn-sm-danger"><i class="fas fa-trash"></i> Supprimer</button>
+        </form>
+      </div>
+    </div>
+    <% }) %>
+    <% } else { %>
+    <div class="empty-state"><i class="fas fa-star"></i><p>Aucun avis</p></div>
+    <% } %>
+  </div>
+</div>

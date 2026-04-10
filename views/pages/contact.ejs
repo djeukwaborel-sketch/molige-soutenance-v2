@@ -1,0 +1,86 @@
+<%- layout('../layouts/main') %>
+<% currentPage = "contact" %>
+<div class="contact-hero">
+  <div class="container">
+    <h1>Contactez-nous</h1>
+    <p>Notre équipe est disponible pour répondre à toutes vos questions</p>
+  </div>
+</div>
+
+<div class="container contact-layout">
+  <div class="contact-info-col">
+    <h2>Informations de contact</h2>
+    <div class="contact-info-cards">
+      <div class="contact-info-card">
+        <div class="contact-info-icon"><i class="fas fa-map-marker-alt"></i></div>
+        <div>
+          <h4>Adresse</h4>
+          <p>Ndogbong, Douala<br>Cameroun</p>
+        </div>
+      </div>
+      <div class="contact-info-card">
+        <div class="contact-info-icon"><i class="fas fa-phone-alt"></i></div>
+        <div>
+          <h4>Téléphone</h4>
+          <p><a href="tel:+237620089548">+237 620 089 548</a></p>
+        </div>
+      </div>
+      <div class="contact-info-card">
+        <div class="contact-info-icon"><i class="fas fa-envelope"></i></div>
+        <div>
+          <h4>Email</h4>
+          <p><a href="mailto:contact@moligesarl.com">contact@moligesarl.com</a></p>
+        </div>
+      </div>
+      <div class="contact-info-card">
+        <div class="contact-info-icon"><i class="fas fa-clock"></i></div>
+        <div>
+          <h4>Horaires</h4>
+          <p>Lundi – Samedi<br>8h00 – 18h00</p>
+        </div>
+      </div>
+    </div>
+    <a href="https://wa.me/<%= whatsappNumber %>?text=Bonjour%20MOLIGE%2C%20j'ai%20une%20question" class="btn-whatsapp-contact" target="_blank">
+      <i class="fab fa-whatsapp"></i> Discuter sur WhatsApp
+    </a>
+    <div class="contact-socials">
+      <a href="https://www.facebook.com/moligesarl" target="_blank"><i class="fab fa-facebook-f"></i></a>
+      <a href="https://www.instagram.com/moligesarl" target="_blank"><i class="fab fa-instagram"></i></a>
+      <a href="https://twitter.com/moligesarl" target="_blank"><i class="fab fa-twitter"></i></a>
+      <a href="https://www.linkedin.com/company/moligesarl" target="_blank"><i class="fab fa-linkedin-in"></i></a>
+    </div>
+  </div>
+
+  <div class="contact-form-col">
+    <div class="contact-form-card">
+      <h2>Envoyer un message</h2>
+      <form action="/contact" method="POST" class="contact-form" id="contact-form">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Votre nom *</label>
+            <input type="text" name="name" required class="form-input" value="<%= user ? user.username : '' %>" placeholder="Jean Dupont">
+          </div>
+          <div class="form-group">
+            <label>Votre email *</label>
+            <input type="email" name="email" required class="form-input" value="<%= user ? user.email : '' %>" placeholder="votre@email.com">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Sujet *</label>
+          <input type="text" name="subject" required class="form-input" placeholder="Objet de votre message">
+        </div>
+        <div class="form-group">
+          <label>N° de commande (optionnel)</label>
+          <input type="text" name="order_number" class="form-input" placeholder="MOL-XXXX">
+        </div>
+        <div class="form-group">
+          <label>Message *</label>
+          <textarea name="message" rows="6" required class="form-input" placeholder="Décrivez votre demande en détail..."></textarea>
+        </div>
+        <button type="submit" class="btn-primary full-width">
+          <i class="fas fa-paper-plane"></i> Envoyer le message
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

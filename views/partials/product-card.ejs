@@ -1,0 +1,62 @@
+<%
+  const fp = (product.price * (1 - (product.discount||0)/100)).toFixed(0);
+  const isLowStock = product.stock <= product.stock_critical && product.stock > 0;
+  const isOutOfStock = product.stock <= 0;
+  const stars = Math.round(product.rating || 0);
+%>   <!-- ✅ ICI TU FERMES -->
+<div class="product-card" style="--delay:<%= (index||0)*0.06 %>s">
+  <div class="product-card-image">
+    <% if (product.badge) { %><div class="product-badge"><%= product.badge %></div><% } %>
+    <% if (product.discount > 0) { %><div class="product-badge badge-sale">-<%= product.discount %>%</div><% } %>
+    <a href="/product/<%= product.slug %>">
+      <img src="<%= product.image_url || 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=300' %>" 
+           alt="<%= product.name %>"
+           loading="lazy"
+           onerror="this.src='https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=300'">
+    </a>
+    <div class="product-card-actions">
+      <button class="pca-btn wishlist-btn" data-id="<%= product.id %>" title="Ajouter aux favoris">
+        <i class="far fa-heart"></i>
+      </button>
+      <a href="/product/<%= product.slug %>" class="pca-btn" title="Voir le produit">
+        <i class="fas fa-eye"></i>
+      </a>
+    </div>
+  </div>
+  <div class="product-card-body">
+    <% if (product.Category) { %><div class="product-cat"><%= product.Category.name %></div><% } %>
+    <a href="/product/<%= product.slug %>" class="product-name-link">
+      <h3 class="product-name"><%= product.name %></h3>
+    </a>
+    <div class="product-rating">
+      <span class="stars">
+        <% for(let i=1;i<=5;i++){ %><i class="fas fa-star <%= i<=stars ? 'filled' : '' %>"></i><% } %>
+      </span>
+      <span class="rating-count">(<%= product.reviews_count || 0 %>)</span>
+    </div>
+    <div class="product-price-row">
+      <span class="product-price"><%= parseInt(fp).toLocaleString() %> CFA</span>
+      <% if(product.discount > 0) { %>
+        <span class="product-price-old"><%= parseInt(product.price).toLocaleString() %> CFA</span>
+      <% } %>
+    </div>
+    <% if (isOutOfStock) { %>
+      <div class="stock-badge out"><i class="fas fa-times-circle"></i> Rupture de stock</div>
+    <% } else if (isLowStock) { %>
+      <div class="stock-badge low"><i class="fas fa-exclamation-triangle"></i> Stock limité : <%= product.stock %> restants</div>
+    <% } else { %>
+      <div class="stock-badge ok"><i class="fas fa-check-circle"></i> En stock</div>
+    <% } %>
+    <button class="btn-add-cart" 
+            data-id="<%= product.id %>"
+            data-name="<%= product.name %>"
+            data-price="<%= product.price %>"
+            data-discount="<%= product.discount || 0 %>"
+            data-stock="<%= product.stock %>"
+            data-img="<%= product.image_url %>"
+            <%= isOutOfStock ? 'disabled' : '' %>>
+      <i class="fas fa-cart-plus"></i>
+      <%= isOutOfStock ? 'Indisponible' : 'Ajouter au panier' %>
+    </button>
+  </div>
+</div>

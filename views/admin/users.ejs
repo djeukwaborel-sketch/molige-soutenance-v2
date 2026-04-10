@@ -1,0 +1,60 @@
+<%- layout('../layouts/admin') %>
+<% currentPage = "users" %>
+<% currentPage = 'users'; breadcrumb = 'Utilisateurs'; %> %>
+
+<div class="admin-page-header">
+  <div><h1>Utilisateurs</h1><p><%= count %> utilisateur<%= count !== 1 ? 's' : '' %></p></div>
+</div>
+
+<div class="admin-filters">
+  <form action="/admin/users" method="GET" class="filters-form">
+    <div class="filter-search"><i class="fas fa-search"></i><input type="text" name="q" placeholder="Rechercher..." value="<%= query.q || '' %>"></div>
+    <button type="submit" class="btn-admin-secondary">Rechercher</button>
+    <a href="/admin/users" class="btn-admin-ghost">Réinitialiser</a>
+  </form>
+</div>
+
+<div class="admin-card">
+  <div class="table-responsive">
+    <table class="admin-table">
+      <thead><tr><th>Avatar</th><th>Nom</th><th>Email</th><th>Rôle</th><th>Statut</th><th>Inscrit le</th><th>Actions</th></tr></thead>
+      <tbody>
+        <% if (users && users.length) { %>
+        <% users.forEach(u => { %>
+        <tr>
+          <td><div class="user-avatar-table"><%= u.username.charAt(0).toUpperCase() %></div></td>
+          <td><%= u.username %></td>
+          <td><%= u.email %></td>
+          <td><span class="role-badge role-<%= u.role %>"><%= u.role === 'admin' ? 'Admin' : 'Client' %></span></td>
+          <td><span class="badge-<%= u.is_active ? 'active' : 'inactive' %>"><%= u.is_active ? 'Actif' : 'Inactif' %></span></td>
+          <td><%= new Date(u.created_at).toLocaleDateString('fr-FR') %></td>
+          <td>
+            <div class="table-actions">
+              <form action="/admin/users/<%= u.id %>?_method=PUT" method="POST" style="display:inline">
+                <input type="hidden" name="role" value="<%= u.role === 'admin' ? 'user' : 'admin' %>">
+                <input type="hidden" name="is_active" value="<%= u.is_active ? '1' : '1' %>">
+                <button type="submit" class="table-action" title="<%= u.role === 'admin' ? 'Rétrograder' : 'Promouvoir admin' %>">
+                  <i class="fas <%= u.role === 'admin' ? 'fa-user-times' : 'fa-user-shield' %>"></i>
+                </button>
+              </form>
+              <form action="/admin/users/<%= u.id %>?_method=PUT" method="POST" style="display:inline">
+                <input type="hidden" name="role" value="<%= u.role %>">
+                <input type="hidden" name="is_active" value="<%= u.is_active ? '0' : '1' %>">
+                <button type="submit" class="table-action <%= !u.is_active ? 'table-action-success' : 'table-action-warning' %>" title="<%= u.is_active ? 'Désactiver' : 'Activer' %>">
+                  <i class="fas <%= u.is_active ? 'fa-ban' : 'fa-check' %>"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        <% }) %>
+        <% } else { %><tr><td colspan="7" class="empty-row">Aucun utilisateur</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+  <% if (pages > 1) { %>
+  <div class="admin-pagination">
+    <% for(let p = 1; p <= pages; p++) { %><a href="?<%= new URLSearchParams({...query, page: p}).toString() %>" class="page-btn <%= p === page ? 'active' : '' %>"><%= p %></a><% } %>
+  </div>
+  <% } %>
+</div>

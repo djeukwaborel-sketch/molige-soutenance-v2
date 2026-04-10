@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title : 'Admin MOLIGE' %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body class="admin-body">
+
+<!-- TOAST -->
+<div id="toast-container" class="toast-container">
+  <% if (typeof success !== 'undefined' && success && success.length) { %>
+    <% success.forEach(msg => { %><div class="toast toast-success" data-auto-dismiss><i class="fas fa-check-circle"></i><span><%- msg %></span><button class="toast-close"><i class="fas fa-times"></i></button></div><% }) %>
+  <% } %>
+  <% if (typeof error !== 'undefined' && error && error.length) { %>
+    <% error.forEach(msg => { %><div class="toast toast-error" data-auto-dismiss><i class="fas fa-exclamation-circle"></i><span><%- msg %></span><button class="toast-close"><i class="fas fa-times"></i></button></div><% }) %>
+  <% } %>
+</div>
+
+<!-- SIDEBAR -->
+<aside class="admin-sidebar" id="admin-sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">M</div>
+      <div>
+        <div class="sidebar-brand">MOLIGE</div>
+        <div class="sidebar-brand-sub">Administration</div>
+      </div>
+    </div>
+    <button class="sidebar-close" id="sidebar-close"><i class="fas fa-times"></i></button>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section">
+      <div class="nav-section-label">Principal</div>
+      <a href="/admin" class="sidebar-link <%= typeof currentPage !== 'undefined' && currentPage === 'dashboard' ? 'active' : '' %>">
+        <i class="fas fa-chart-pie"></i><span>Tableau de bord</span>
+      </a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">Catalogue</div>
+      <a href="/admin/products" class="sidebar-link <%= typeof currentPage !== 'undefined' && currentPage === 'products' ? 'active' : '' %>">
+        <i class="fas fa-box"></i><span>Produits</span>
+      </a>
+      <a href="/admin/categories" class="sidebar-link <%= typeof currentPage !== 'undefined' && currentPage === 'categories' ? 'active' : '' %>">
+        <i class="fas fa-tags"></i><span>Catégories</span>
+      </a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">Ventes</div>
+      <a href="/admin/orders" class="sidebar-link <%= typeof currentPage !== 'undefined' && currentPage === 'orders' ? 'active' : '' %>">
+        <i class="fas fa-shopping-cart"></i><span>Commandes</span>
+        <% if (typeof pendingOrders !== 'undefined' && pendingOrders > 0) { %><span class="sidebar-badge"><%= pendingOrders %></span><% } %>
+      </a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">Communauté</div>
+      <a href="/admin/users" class="sidebar-link <%= typeof currentPage !== 'undefined' && currentPage === 'users' ? 'active' : '' %>">
+        <i class="fas fa-users"></i><span>Utilisateurs</span>
+      </a>
+      <a href="/admin/reviews" class="sidebar-link <%= typeof currentPage !== 'undefined' && currentPage === 'reviews' ? 'active' : '' %>">
+        <i class="fas fa-star"></i><span>Avis clients</span>
+      </a>
+      <a href="/admin/messages" class="sidebar-link <%= typeof currentPage !== 'undefined' && currentPage === 'messages' ? 'active' : '' %>">
+        <i class="fas fa-envelope"></i><span>Messages</span>
+      </a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">Compte</div>
+      <a href="/admin/settings" class="sidebar-link <%= typeof currentPage !== 'undefined' && currentPage === 'settings' ? 'active' : '' %>">
+        <i class="fas fa-cog"></i><span>Paramètres</span>
+      </a>
+      <a href="/" class="sidebar-link" target="_blank">
+        <i class="fas fa-external-link-alt"></i><span>Voir le site</span>
+      </a>
+      <a href="/auth/logout" class="sidebar-link sidebar-logout">
+        <i class="fas fa-sign-out-alt"></i><span>Déconnexion</span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="sidebar-user">
+    <div class="sidebar-user-avatar"><%= user && user.username ? user.username.charAt(0).toUpperCase() : 'A' %></div>
+    <div class="sidebar-user-info">
+      <div class="sidebar-user-name"><%= user ? user.username : 'Admin' %></div>
+      <div class="sidebar-user-role">Administrateur</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN AREA -->
+<div class="admin-main" id="admin-main">
+  <!-- TOP BAR -->
+  <header class="admin-topbar">
+    <div class="admin-topbar-left">
+      <button class="sidebar-toggle" id="sidebar-toggle"><i class="fas fa-bars"></i></button>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/admin">Dashboard</a>
+        <% if (typeof breadcrumb !== 'undefined' && breadcrumb) { %>
+          <i class="fas fa-chevron-right"></i><span><%= breadcrumb %></span>
+        <% } %>
+      </nav>
+    </div>
+    <div class="admin-topbar-right">
+      <a href="/admin/orders?status=pending" class="topbar-icon" title="Commandes en attente">
+        <i class="fas fa-bell"></i>
+      </a>
+      <div class="topbar-user">
+        <div class="topbar-user-avatar"><%= user ? user.username.charAt(0).toUpperCase() : 'A' %></div>
+        <span><%= user ? user.username : 'Admin' %></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- PAGE CONTENT -->
+  <div class="admin-content">
+    <%- body %>
+  </div>
+</div>
+
+<script src="/js/admin.js"></script>
+<%- typeof extraScript !== 'undefined' ? extraScript : '' %>
+</body>
+</html>

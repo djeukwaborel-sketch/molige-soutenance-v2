@@ -1,0 +1,9 @@
+<%- layout('../layouts/main') %>
+<div class="error-page">
+  <div class="error-page-inner">
+    <div class="error-code">500</div>
+    <h1>Erreur serveur</h1>
+    <p><%= typeof message !== 'undefined' ? message : 'Une erreur inattendue est survenue.' %></p>
+    <a href="/" class="btn-primary">Retour à l'accueil</a>
+  </div>
+</div>

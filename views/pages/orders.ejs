@@ -1,0 +1,58 @@
+<%- layout('../layouts/main') %>
+<div class="container account-layout">
+  <aside class="account-sidebar">
+    <div class="account-user-card">
+      <div class="account-avatar"><%= user.username.charAt(0).toUpperCase() %></div>
+      <div class="account-user-name"><%= user.username %></div>
+    </div>
+    <nav class="account-nav">
+      <a href="/account" class="acc-link"><i class="fas fa-home"></i> Tableau de bord</a>
+      <a href="/account/orders" class="acc-link active"><i class="fas fa-box"></i> Mes commandes</a>
+      <a href="/account/wishlist" class="acc-link"><i class="fas fa-heart"></i> Favoris</a>
+      <a href="/auth/logout" class="acc-link acc-logout"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+    </nav>
+  </aside>
+  <div class="account-main">
+    <h1 class="page-title">Mes commandes</h1>
+    <% if (orders && orders.length) { %>
+    <div class="orders-list">
+      <% orders.forEach(o => { %>
+      <div class="order-card">
+        <div class="order-card-header">
+          <div>
+            <span class="order-num">#<%= o.order_number %></span>
+            <span class="order-date"><%= new Date(o.created_at).toLocaleDateString('fr-FR', {day:'2-digit',month:'long',year:'numeric'}) %></span>
+          </div>
+          <span class="status-badge status-<%= o.status %>">
+            <% const sl = {pending:'En attente',confirmed:'Confirmée',processing:'En traitement',shipped:'Expédiée',delivered:'Livrée',cancelled:'Annulée',refunded:'Remboursée'}; %>
+            <%= sl[o.status] || o.status %>
+          </span>
+        </div>
+        <div class="order-card-body">
+          <div class="order-items-preview">
+            <% if (o.items) { o.items.slice(0,3).forEach(item => { %>
+            <div class="order-item-preview">
+              <img src="<%= item.product_image %>" alt="<%= item.product_name %>" onerror="this.src='https://via.placeholder.com/40'">
+              <span><%= item.product_name %> × <%= item.quantity %></span>
+            </div>
+            <% }) } %>
+          </div>
+          <div class="order-total-display"><%= parseInt(o.total_amount||0).toLocaleString() %> CFA</div>
+        </div>
+        <div class="order-card-footer">
+          <span class="payment-badge payment-<%= o.payment_status %>"><%= o.payment_status %></span>
+          <a href="https://wa.me/<%= whatsappNumber %>?text=Suivi%20commande%20<%= o.order_number %>" target="_blank" class="btn-sm btn-sm-ghost"><i class="fab fa-whatsapp"></i> Suivi WhatsApp</a>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+    <% } else { %>
+    <div class="empty-state">
+      <i class="fas fa-box-open"></i>
+      <h2>Aucune commande</h2>
+      <p>Vous n'avez pas encore passé de commande.</p>
+      <a href="/shop" class="btn-primary">Découvrir nos produits</a>
+    </div>
+    <% } %>
+  </div>
+</div>

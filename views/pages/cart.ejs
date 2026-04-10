@@ -1,0 +1,57 @@
+<%- layout('../layouts/main') %>
+<div class="container cart-page">
+  <h1 class="page-title">Mon Panier</h1>
+  <% if (items && items.length) { %>
+  <div class="cart-layout">
+    <div class="cart-items">
+      <% items.forEach(item => { %>
+      <% if (!item.Product) return; %>
+      <div class="cart-item-row" id="cart-row-<%= item.id %>">
+        <a href="/product/<%= item.Product.slug %>"><img src="<%= item.Product.image_url %>" alt="<%= item.Product.name %>" class="cart-item-img" onerror="this.src='https://via.placeholder.com/80'"></a>
+        <div class="cart-item-details">
+          <a href="/product/<%= item.Product.slug %>" class="cart-item-name"><%= item.Product.name %></a>
+          <div class="cart-item-price"><%= parseInt(item.Product.price * (1-(item.Product.discount||0)/100)).toLocaleString() %> CFA</div>
+          <div class="cart-item-controls">
+            <button class="qty-sm-btn" onclick="updateQty('<%= item.id %>', -1, this)">-</button>
+            <span class="cart-qty" id="qty-<%= item.id %>"><%= item.quantity %></span>
+            <button class="qty-sm-btn" onclick="updateQty('<%= item.id %>', 1, this)">+</button>
+            <button class="remove-cart-item" onclick="removeItem('<%= item.id %>')"><i class="fas fa-trash"></i></button>
+          </div>
+        </div>
+        <div class="cart-item-subtotal"><%= parseInt(item.Product.price * (1-(item.Product.discount||0)/100) * item.quantity).toLocaleString() %> CFA</div>
+      </div>
+      <% }) %>
+    </div>
+    <div class="cart-summary">
+      <h3>Résumé de commande</h3>
+      <div class="summary-row"><span>Sous-total</span><span><%= parseInt(total).toLocaleString() %> CFA</span></div>
+      <div class="summary-row"><span>Livraison</span><span>2 000 CFA</span></div>
+      <div class="summary-row summary-total"><span>Total</span><span><%= parseInt(total + 2000).toLocaleString() %> CFA</span></div>
+      <a href="/checkout" class="btn-primary full-width" style="margin-top:20px"><i class="fas fa-lock"></i> Passer la commande</a>
+      <a href="/shop" class="btn-ghost full-width" style="margin-top:10px">Continuer mes achats</a>
+    </div>
+  </div>
+  <% } else { %>
+  <div class="empty-state">
+    <i class="fas fa-shopping-bag"></i>
+    <h2>Votre panier est vide</h2>
+    <p>Découvrez nos produits et commencez vos achats.</p>
+    <a href="/shop" class="btn-primary">Explorer la boutique</a>
+  </div>
+  <% } %>
+</div>
+<script>
+async function updateQty(id, delta, btn) {
+  const qtyEl = document.getElementById('qty-' + id);
+  const newQty = parseInt(qtyEl.textContent) + delta;
+  if (newQty < 1) return removeItem(id);
+  const res = await fetch('/cart/update', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ item_id: id, quantity: newQty }) });
+  const data = await res.json();
+  if (data.success) location.reload();
+}
+async function removeItem(id) {
+  const res = await fetch('/cart/remove', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ item_id: id }) });
+  const data = await res.json();
+  if (data.success) location.reload();
+}
+</script>

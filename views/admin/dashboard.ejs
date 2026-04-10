@@ -1,0 +1,263 @@
+<%- layout('../layouts/admin') %>
+<% currentPage = 'dashboard' %>
+
+<div class="dashboard">
+  <!-- STATS CARDS -->
+  <div class="stats-grid">
+    <div class="stat-card stat-green">
+      <div class="stat-icon"><i class="fas fa-coins"></i></div>
+      <div class="stat-body">
+        <div class="stat-value"><%= parseInt(stats.monthRevenue||0).toLocaleString() %> CFA</div>
+        <div class="stat-label">Revenus du mois</div>
+        <div class="stat-trend <%= (stats.revenueGrowth||0) >= 0 ? 'up' : 'down' %>">
+          <i class="fas fa-arrow-<%= (stats.revenueGrowth||0) >= 0 ? 'up' : 'down' %>"></i>
+          <%= Math.abs(stats.revenueGrowth||0) %>% vs mois dernier
+        </div>
+      </div>
+    </div>
+    <div class="stat-card stat-blue">
+      <div class="stat-icon"><i class="fas fa-shopping-cart"></i></div>
+      <div class="stat-body">
+        <div class="stat-value"><%= stats.totalOrders || 0 %></div>
+        <div class="stat-label">Commandes totales</div>
+        <div class="stat-sub"><%= stats.pendingOrders || 0 %> en attente</div>
+      </div>
+    </div>
+    <div class="stat-card stat-orange">
+      <div class="stat-icon"><i class="fas fa-users"></i></div>
+      <div class="stat-body">
+        <div class="stat-value"><%= stats.totalUsers || 0 %></div>
+        <div class="stat-label">Utilisateurs</div>
+        <div class="stat-sub">+<%= stats.newUsersMonth || 0 %> ce mois</div>
+      </div>
+    </div>
+    <div class="stat-card stat-red">
+      <div class="stat-icon"><i class="fas fa-box"></i></div>
+      <div class="stat-body">
+        <div class="stat-value"><%= stats.totalProducts || 0 %></div>
+        <div class="stat-label">Produits actifs</div>
+        <div class="stat-sub"><%= stats.lowStockProducts || 0 %> stock bas</div>
+      </div>
+    </div>
+    <div class="stat-card stat-purple">
+      <div class="stat-icon"><i class="fas fa-star"></i></div>
+      <div class="stat-body">
+        <div class="stat-value"><%= stats.pendingReviews || 0 %></div>
+        <div class="stat-label">Avis en attente</div>
+        <a href="/admin/reviews?approved=0" class="stat-link">Modérer →</a>
+      </div>
+    </div>
+    <div class="stat-card stat-teal">
+      <div class="stat-icon"><i class="fas fa-envelope"></i></div>
+      <div class="stat-body">
+        <div class="stat-value"><%= stats.newMessages || 0 %></div>
+        <div class="stat-label">Nouveaux messages</div>
+        <a href="/admin/messages" class="stat-link">Voir →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="charts-grid">
+    <div class="chart-card chart-wide">
+      <div class="chart-card-header">
+        <h3><i class="fas fa-chart-line"></i> Revenus — 30 derniers jours</h3>
+        <span class="chart-total"><%= parseInt(stats.monthRevenue||0).toLocaleString() %> CFA ce mois</span>
+      </div>
+      <div class="chart-wrap"><canvas id="revenueChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <h3><i class="fas fa-chart-donut"></i> Statuts commandes</h3>
+      </div>
+      <div class="chart-wrap"><canvas id="ordersChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- PRODUCTS CHART + TOP -->
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <h3><i class="fas fa-boxes"></i> Répartition des produits</h3>
+      </div>
+      <div class="chart-wrap"><canvas id="productsChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <h3><i class="fas fa-trophy"></i> Top Produits vendus</h3>
+        <a href="/admin/products" class="dash-link">Gérer</a>
+      </div>
+      <div class="top-products-list">
+        <% if (topProducts && topProducts.length) { %>
+        <% topProducts.forEach((p, i) => { %>
+        <div class="top-product-item">
+          <div class="top-product-rank">#<%= i+1 %></div>
+          <div class="top-product-info">
+            <div class="top-product-name"><%= p.product_name %></div>
+            <div class="top-product-stats">
+              <%= p.dataValues.total_qty %> vendus · 
+              <%= parseInt(p.dataValues.total_revenue||0).toLocaleString() %> CFA
+            </div>
+          </div>
+          <div class="top-product-bar">
+            <div class="top-product-fill" style="width:<%= Math.min(100,(p.dataValues.total_qty/(topProducts[0].dataValues.total_qty||1))*100) %>%"></div>
+          </div>
+        </div>
+        <% }) %>
+        <% } else { %>
+        <div style="text-align:center;padding:40px;color:var(--text-light)">
+          <i class="fas fa-chart-bar" style="font-size:2rem;margin-bottom:10px"></i>
+          <p>Aucune vente pour l'instant</p>
+        </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECENT ORDERS -->
+  <div class="dash-table-card" style="margin-bottom:24px">
+    <div class="dash-card-header">
+      <h3><i class="fas fa-clock"></i> Commandes récentes</h3>
+      <a href="/admin/orders" class="dash-link">Voir toutes →</a>
+    </div>
+    <div class="table-responsive">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>N° Commande</th>
+            <th>Client</th>
+            <th>Montant</th>
+            <th>Paiement</th>
+            <th>Statut</th>
+            <th>Date</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (recentOrders && recentOrders.length) { %>
+          <% const statusLabels = {pending:'En attente',confirmed:'Confirmée',processing:'En traitement',shipped:'Expédiée',delivered:'Livrée',cancelled:'Annulée',refunded:'Remboursée'}; %>
+          <% recentOrders.forEach(order => { %>
+          <tr>
+            <td><span class="order-num"><%= order.order_number %></span></td>
+            <td>
+              <div class="td-user">
+                <div class="td-user-av"><%= order.User ? order.User.username.charAt(0).toUpperCase() : '?' %></div>
+                <div>
+                  <div><%= order.User ? order.User.username : 'Inconnu' %></div>
+                  <div class="table-sub"><%= order.User ? order.User.email : '' %></div>
+                </div>
+              </div>
+            </td>
+            <td><strong><%= parseInt(order.total_amount||0).toLocaleString() %> CFA</strong></td>
+            <td><span class="payment-badge payment-<%= order.payment_status %>"><%= order.payment_status %></span></td>
+            <td><span class="status-badge status-<%= order.status %>"><%= statusLabels[order.status] || order.status %></span></td>
+            <td><%= new Date(order.created_at).toLocaleDateString('fr-FR') %></td>
+            <td><a href="/admin/orders/<%= order.id %>" class="table-action"><i class="fas fa-eye"></i></a></td>
+          </tr>
+          <% }) %>
+          <% } else { %>
+          <tr><td colspan="7" class="empty-row"><i class="fas fa-inbox"></i> Aucune commande pour le moment</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- QUICK ACTIONS -->
+  <div class="quick-actions-grid">
+    <a href="/admin/products/new" class="quick-action qa-green">
+      <i class="fas fa-plus-circle"></i>
+      <div><strong>Nouveau produit</strong><span>Ajouter au catalogue</span></div>
+    </a>
+    <a href="/admin/orders?status=pending" class="quick-action qa-orange">
+      <i class="fas fa-bell"></i>
+      <div><strong>Commandes en attente</strong><span><%= stats.pendingOrders || 0 %> à traiter</span></div>
+    </a>
+    <a href="/admin/reviews?approved=0" class="quick-action qa-purple">
+      <i class="fas fa-star-half-alt"></i>
+      <div><strong>Avis à modérer</strong><span><%= stats.pendingReviews || 0 %> en attente</span></div>
+    </a>
+    <a href="/admin/messages" class="quick-action qa-blue">
+      <i class="fas fa-envelope-open-text"></i>
+      <div><strong>Nouveaux messages</strong><span><%= stats.newMessages || 0 %> non lus</span></div>
+    </a>
+  </div>
+</div>
+
+<script>
+const revenueData = <%- JSON.stringify((revenueByDay||[]).map(r => ({ date: r.dataValues ? r.dataValues.date : r.date, revenue: parseFloat(r.dataValues ? r.dataValues.revenue : r.revenue || 0) }))) %>;
+const statusData = <%- JSON.stringify((ordersByStatus||[]).map(o => ({ status: o.status, count: parseInt(o.dataValues ? o.dataValues.count : o.count || 0) }))) %>;
+
+const statusColors = { pending:'#f59e0b',confirmed:'#3b82f6',processing:'#8b5cf6',shipped:'#06b6d4',delivered:'#10b981',cancelled:'#ef4444',refunded:'#6b7280' };
+const statusLabels = { pending:'En attente',confirmed:'Confirmée',processing:'En traitement',shipped:'Expédiée',delivered:'Livrée',cancelled:'Annulée',refunded:'Remboursée' };
+
+// Revenue Chart
+if (document.getElementById('revenueChart')) {
+  new Chart(document.getElementById('revenueChart'), {
+    type: 'line',
+    data: {
+      labels: revenueData.map(r => r.date || ''),
+      datasets: [{
+        label: 'Revenus (CFA)',
+        data: revenueData.map(r => r.revenue),
+        borderColor: '#2d6a4f', backgroundColor: 'rgba(45,106,79,0.08)',
+        tension: 0.4, fill: true, pointBackgroundColor: '#2d6a4f',
+        pointBorderColor: '#fff', pointBorderWidth: 2, pointRadius: 5,
+        borderWidth: 2.5
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.parsed.y.toLocaleString() + ' CFA' } } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { callback: v => v >= 1000 ? (v/1000).toFixed(0)+'k' : v } },
+        x: { grid: { display: false }, ticks: { maxRotation: 0, maxTicksLimit: 7 } }
+      }
+    }
+  });
+}
+
+// Orders Doughnut
+if (document.getElementById('ordersChart') && statusData.length) {
+  new Chart(document.getElementById('ordersChart'), {
+    type: 'doughnut',
+    data: {
+      labels: statusData.map(s => statusLabels[s.status] || s.status),
+      datasets: [{ data: statusData.map(s => s.count), backgroundColor: statusData.map(s => statusColors[s.status] || '#95a5a6'), borderWidth: 3, borderColor: '#fff', hoverOffset: 8 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '68%',
+      plugins: { legend: { position: 'bottom', labels: { padding: 14, font: { size: 12 } } } }
+    }
+  });
+}
+
+// Products type chart
+if (document.getElementById('productsChart')) {
+  new Chart(document.getElementById('productsChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Vedettes', 'Meilleures ventes', 'Promotions', 'Tous'],
+      datasets: [{
+        label: 'Produits',
+        data: [
+          <%- JSON.stringify(typeof featuredCount !== 'undefined' ? featuredCount : 0) %>,
+          <%- JSON.stringify(typeof bestsellerCount !== 'undefined' ? bestsellerCount : 0) %>,
+          <%- JSON.stringify(typeof dealCount !== 'undefined' ? dealCount : 0) %>,
+          <%- JSON.stringify(typeof allCount !== 'undefined' ? allCount : 0) %>
+        ],
+        backgroundColor: ['rgba(244,197,66,0.8)','rgba(45,106,79,0.8)','rgba(185,103,44,0.8)','rgba(107,114,128,0.8)'],
+        borderRadius: 8, borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { stepSize: 1 } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+}
+</script>

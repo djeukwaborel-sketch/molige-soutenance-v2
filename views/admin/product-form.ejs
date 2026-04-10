@@ -1,0 +1,189 @@
+<%- layout('../layouts/admin') %>
+<% currentPage = "products" %>
+<% currentPage = 'products'; breadcrumb = product ? 'Modifier produit' : 'Nouveau produit'; %> %>
+
+<div class="admin-page-header">
+  <div>
+    <h1><%= product ? 'Modifier : ' + product.name : 'Nouveau produit' %></h1>
+  </div>
+  <a href="/admin/products" class="btn-admin-ghost"><i class="fas fa-arrow-left"></i> Retour</a>
+</div>
+
+<form action="<%= product ? '/admin/products/' + product.id + '?_method=PUT' : '/admin/products' %>" method="POST" enctype="multipart/form-data" class="admin-form-grid">
+  <!-- MAIN INFO -->
+  <div class="admin-form-main">
+    <div class="admin-card">
+      <h3 class="card-title">Informations générales</h3>
+      <div class="form-group">
+        <label>Nom du produit *</label>
+        <input type="text" name="name" value="<%= product ? product.name : '' %>" required class="admin-input" placeholder="Ex: Améliorant Vital Plus">
+      </div>
+      <div class="form-group">
+        <label>Slug (URL)</label>
+        <input type="text" name="slug" id="slug-input" value="<%= product ? product.slug : '' %>" class="admin-input" placeholder="ameliorant-vital-plus">
+        <small>Laissez vide pour générer automatiquement</small>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" rows="5" class="admin-input" placeholder="Description détaillée du produit..."><%= product ? product.description : '' %></textarea>
+      </div>
+    </div>
+
+    <div class="admin-card">
+      <h3 class="card-title">Prix & Stock</h3>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Prix (CFA) *</label>
+          <input type="number" name="price" value="<%= product ? product.price : '' %>" required step="0.01" min="0" class="admin-input" placeholder="0.00">
+        </div>
+        <div class="form-group">
+          <label>Remise (%)</label>
+          <input type="number" name="discount" value="<%= product ? (product.discount || 0) : 0 %>" min="0" max="100" class="admin-input">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Stock disponible</label>
+          <input type="number" name="stock" value="<%= product ? product.stock : 10 %>" min="0" class="admin-input">
+        </div>
+        <div class="form-group">
+          <label>Seuil stock critique</label>
+          <input type="number" name="stock_critical" value="<%= product ? product.stock_critical : 5 %>" min="0" class="admin-input">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Référence SKU</label>
+          <input type="text" name="sku" value="<%= product ? (product.sku || '') : '' %>" class="admin-input" placeholder="MOL-001">
+        </div>
+        <div class="form-group">
+          <label>Poids / Contenance</label>
+          <input type="text" name="weight" value="<%= product ? (product.weight || '') : '' %>" class="admin-input" placeholder="450g">
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-card">
+      <h3 class="card-title">Image du produit</h3>
+      <% if (product && product.image_url) { %>
+      <div class="current-image">
+        <img src="<%= product.image_url %>" alt="Image actuelle" class="product-preview-img" onerror="this.style.display='none'">
+        <p>Image actuelle</p>
+      </div>
+      <% } %>
+      <div class="form-group">
+        <label>URL de l'image</label>
+        <input type="url" name="image_url" value="<%= product ? (product.image_url || '') : '' %>" class="admin-input" placeholder="https://..." id="img-url-input">
+      </div>
+      <div class="form-group">
+        <label>Ou uploader une image</label>
+        <div class="file-upload-area" id="file-upload-area">
+          <i class="fas fa-cloud-upload-alt"></i>
+          <p>Glissez votre image ici ou <span>parcourez</span></p>
+          <small>JPG, PNG — max 5 Mo</small>
+          <input type="file" name="image" accept="image/*" class="file-input" id="file-input">
+        </div>
+        <div id="img-preview"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR OPTIONS -->
+  <div class="admin-form-sidebar">
+    <div class="admin-card">
+      <h3 class="card-title">Publication</h3>
+      <div class="form-group">
+        <label class="toggle-label">
+          <input type="checkbox" name="is_active" value="1" <%= !product || product.is_active ? 'checked' : '' %> class="toggle-input">
+          <span class="toggle-switch"></span>
+          Produit actif
+        </label>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn-admin-primary full-width">
+          <i class="fas fa-save"></i> <%= product ? 'Enregistrer' : 'Créer le produit' %>
+        </button>
+        <a href="/admin/products" class="btn-admin-ghost full-width">Annuler</a>
+      </div>
+    </div>
+
+    <div class="admin-card">
+      <h3 class="card-title">Classification</h3>
+      <div class="form-group">
+        <label>Catégorie</label>
+        <select name="category_id" class="admin-input">
+          <option value="">Sans catégorie</option>
+          <% categories.forEach(cat => { %>
+          <option value="<%= cat.id %>" <%= product && product.category_id == cat.id ? 'selected' : '' %>><%= cat.name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Type</label>
+        <select name="type" class="admin-input">
+          <option value="all" <%= !product || product.type === 'all' ? 'selected' : '' %>>Tous les produits</option>
+          <option value="featured" <%= product && product.type === 'featured' ? 'selected' : '' %>>Produit vedette</option>
+          <option value="bestseller" <%= product && product.type === 'bestseller' ? 'selected' : '' %>>Meilleure vente</option>
+          <option value="deal" <%= product && product.type === 'deal' ? 'selected' : '' %>>Promotion</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Badge (optionnel)</label>
+        <input type="text" name="badge" value="<%= product ? (product.badge || '') : '' %>" class="admin-input" placeholder="Nouveau, Promo...">
+      </div>
+    </div>
+
+    <div class="admin-card">
+      <h3 class="card-title">Note & Avis</h3>
+      <div class="form-group">
+        <label>Note moyenne</label>
+        <input type="number" name="rating" value="<%= product ? (product.rating || 0) : 0 %>" min="0" max="5" step="0.1" class="admin-input">
+      </div>
+      <div class="form-group">
+        <label>Nombre d'avis</label>
+        <input type="number" name="reviews_count" value="<%= product ? (product.reviews_count || 0) : 0 %>" min="0" class="admin-input">
+      </div>
+    </div>
+  </div>
+</form>
+
+<script>
+// Auto-slug from name
+const nameInput = document.querySelector('input[name="name"]');
+const slugInput = document.getElementById('slug-input');
+nameInput?.addEventListener('input', () => {
+  if (!slugInput.value || slugInput.dataset.auto !== 'false') {
+    slugInput.value = nameInput.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  }
+});
+slugInput?.addEventListener('input', () => slugInput.dataset.auto = 'false');
+
+// Image preview
+const fileInput = document.getElementById('file-input');
+const imgPreview = document.getElementById('img-preview');
+fileInput?.addEventListener('change', () => {
+  const file = fileInput.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = e => imgPreview.innerHTML = `<img src="${e.target.result}" class="product-preview-img">`;
+    reader.readAsDataURL(file);
+  }
+});
+
+// Drag & drop
+const uploadArea = document.getElementById('file-upload-area');
+uploadArea?.addEventListener('click', () => fileInput.click());
+uploadArea?.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('drag-over'); });
+uploadArea?.addEventListener('dragleave', () => uploadArea.classList.remove('drag-over'));
+uploadArea?.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadArea.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) {
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    fileInput.files = dt.files;
+    fileInput.dispatchEvent(new Event('change'));
+  }
+});
+</script>

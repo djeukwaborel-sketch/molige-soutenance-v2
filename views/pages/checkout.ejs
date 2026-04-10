@@ -1,0 +1,67 @@
+<%- layout('../layouts/main') %>
+<div class="container checkout-page">
+  <h1 class="page-title">Finaliser ma commande</h1>
+  <div class="checkout-layout">
+    <div class="checkout-form-col">
+      <form action="/checkout" method="POST" class="checkout-form">
+        <div class="checkout-section">
+          <h2><span class="checkout-step">1</span> Adresse de livraison</h2>
+          <div class="form-group">
+            <label>Adresse complète *</label>
+            <textarea name="address" rows="3" required class="form-input" placeholder="Quartier, rue, repère, ville..."></textarea>
+          </div>
+        </div>
+        <div class="checkout-section">
+          <h2><span class="checkout-step">2</span> Mode de paiement</h2>
+          <div class="payment-options">
+            <label class="payment-option">
+              <input type="radio" name="payment_method" value="mobile_money" required>
+              <div class="payment-option-inner">
+                <i class="fas fa-mobile-alt"></i>
+                <div><strong>Mobile Money</strong><small>MTN / Orange Money</small></div>
+              </div>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="payment_method" value="cash">
+              <div class="payment-option-inner">
+                <i class="fas fa-money-bill-wave"></i>
+                <div><strong>Paiement à la livraison</strong><small>Espèces à la réception</small></div>
+              </div>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="payment_method" value="whatsapp">
+              <div class="payment-option-inner">
+                <i class="fab fa-whatsapp"></i>
+                <div><strong>Commande WhatsApp</strong><small>Coordination directe</small></div>
+              </div>
+            </label>
+          </div>
+        </div>
+        <div class="checkout-section">
+          <h2><span class="checkout-step">3</span> Notes (optionnel)</h2>
+          <div class="form-group">
+            <textarea name="notes" rows="2" class="form-input" placeholder="Instructions spéciales pour la livraison..."></textarea>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary full-width checkout-submit">
+          <i class="fas fa-lock"></i> Confirmer la commande
+        </button>
+      </form>
+    </div>
+    <div class="checkout-summary-col">
+      <div class="checkout-summary-card">
+        <h3>Récapitulatif</h3>
+        <div class="checkout-summary-note">
+          <i class="fas fa-info-circle"></i>
+          Les articles de votre panier seront confirmés à la validation.
+        </div>
+        <a href="/cart" class="checkout-edit-cart"><i class="fas fa-pencil-alt"></i> Modifier le panier</a>
+        <div class="checkout-guarantee">
+          <div><i class="fas fa-shield-alt"></i> Commande 100% sécurisée</div>
+          <div><i class="fas fa-truck"></i> Livraison sous 24–48h à Douala</div>
+          <div><i class="fab fa-whatsapp"></i> Support WhatsApp disponible</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

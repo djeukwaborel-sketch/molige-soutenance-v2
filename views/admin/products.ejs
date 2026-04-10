@@ -1,0 +1,106 @@
+<%- layout('../layouts/admin') %>
+<% currentPage = "products" %>
+<% currentPage = 'products'; breadcrumb = 'Produits'; %> %>
+
+<div class="admin-page-header">
+  <div>
+    <h1>Produits</h1>
+    <p><%= count %> produit<%= count !== 1 ? 's' : '' %> au total</p>
+  </div>
+  <a href="/admin/products/new" class="btn-admin-primary"><i class="fas fa-plus"></i> Nouveau produit</a>
+</div>
+
+<!-- FILTERS -->
+<div class="admin-filters">
+  <form action="/admin/products" method="GET" class="filters-form">
+    <div class="filter-search">
+      <i class="fas fa-search"></i>
+      <input type="text" name="q" placeholder="Rechercher un produit..." value="<%= query.q || '' %>">
+    </div>
+    <select name="category" onchange="this.form.submit()" class="filter-select-admin">
+      <option value="">Toutes catégories</option>
+      <% categories.forEach(cat => { %>
+      <option value="<%= cat.id %>" <%= query.category == cat.id ? 'selected' : '' %>><%= cat.name %></option>
+      <% }) %>
+    </select>
+    <button type="submit" class="btn-admin-secondary">Filtrer</button>
+    <a href="/admin/products" class="btn-admin-ghost">Réinitialiser</a>
+  </form>
+</div>
+
+<!-- TABLE -->
+<div class="admin-card">
+  <div class="table-responsive">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Image</th>
+          <th>Nom</th>
+          <th>Catégorie</th>
+          <th>Prix</th>
+          <th>Stock</th>
+          <th>Statut</th>
+          <th>Type</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (products && products.length) { %>
+        <% products.forEach(p => { %>
+        <tr class="<%= p.stock <= p.stock_critical && p.stock > 0 ? 'row-warning' : '' %> <%= p.stock <= 0 ? 'row-danger' : '' %>">
+          <td>
+            <img src="<%= p.image_url %>" alt="<%= p.name %>" class="table-product-img" onerror="this.src='https://via.placeholder.com/50'">
+          </td>
+          <td>
+            <div class="product-table-name"><%= p.name %></div>
+            <div class="product-table-sku"><%= p.sku || '—' %></div>
+          </td>
+          <td><%= p.Category ? p.Category.name : '—' %></td>
+          <td>
+            <div class="price-cell">
+              <span class="price-main-sm"><%= parseInt(p.price||0).toLocaleString() %> CFA</span>
+              <% if (p.discount > 0) { %><span class="discount-sm">-<%= p.discount %>%</span><% } %>
+            </div>
+          </td>
+          <td>
+            <div class="stock-cell">
+              <span class="stock-number <%= p.stock <= 0 ? 'stock-zero' : p.stock <= p.stock_critical ? 'stock-low' : 'stock-ok' %>">
+                <%= p.stock %>
+              </span>
+              <% if (p.stock <= 0) { %><span class="stock-label-danger">Rupture</span>
+              <% } else if (p.stock <= p.stock_critical) { %><span class="stock-label-warning">Critique</span><% } %>
+            </div>
+          </td>
+          <td>
+            <span class="badge-<%= p.is_active ? 'active' : 'inactive' %>">
+              <%= p.is_active ? 'Actif' : 'Inactif' %>
+            </span>
+          </td>
+          <td><span class="type-tag type-<%= p.type %>"><%= p.type %></span></td>
+          <td>
+            <div class="table-actions">
+              <a href="/product/<%= p.slug %>" target="_blank" class="table-action" title="Voir"><i class="fas fa-eye"></i></a>
+              <a href="/admin/products/<%= p.id %>/edit" class="table-action" title="Modifier"><i class="fas fa-pen"></i></a>
+              <form action="/admin/products/<%= p.id %>?_method=DELETE" method="POST" onsubmit="return confirm('Supprimer ce produit ?')">
+                <button type="submit" class="table-action table-action-danger" title="Supprimer"><i class="fas fa-trash"></i></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        <% }) %>
+        <% } else { %>
+        <tr><td colspan="8" class="empty-row">Aucun produit trouvé</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PAGINATION -->
+  <% if (pages > 1) { %>
+  <div class="admin-pagination">
+    <% for(let p = 1; p <= pages; p++) { %>
+    <a href="?<%= new URLSearchParams({...query, page: p}).toString() %>" class="page-btn <%= p === page ? 'active' : '' %>"><%= p %></a>
+    <% } %>
+  </div>
+  <% } %>
+</div>

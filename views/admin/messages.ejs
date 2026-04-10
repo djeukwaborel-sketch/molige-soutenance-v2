@@ -1,0 +1,50 @@
+<%- layout('../layouts/admin') %>
+<% currentPage = "messages" %>
+<% currentPage = 'messages'; breadcrumb = 'Messages'; %> %>
+
+<div class="admin-page-header">
+  <div><h1>Messages de contact</h1></div>
+</div>
+
+<div class="admin-card">
+  <div class="messages-admin-list">
+    <% if (messages && messages.length) { %>
+    <% messages.forEach(msg => { %>
+    <div class="message-admin-item status-<%= msg.status %>">
+      <div class="message-header">
+        <div>
+          <strong><%= msg.name %></strong>
+          <span class="table-sub"><%= msg.email %></span>
+          <% if (msg.order_number) { %><span class="table-sub"> · Commande : <%= msg.order_number %></span><% } %>
+        </div>
+        <div class="message-meta">
+          <span class="msg-status-badge msg-<%= msg.status %>"><%= msg.status === 'new' ? 'Nouveau' : msg.status === 'read' ? 'Lu' : 'Répondu' %></span>
+          <span class="table-sub"><%= new Date(msg.created_at).toLocaleDateString('fr-FR') %></span>
+        </div>
+      </div>
+      <div class="message-subject"><strong><%= msg.subject %></strong></div>
+      <p class="message-content"><%= msg.message %></p>
+      <div class="message-actions">
+        <a href="mailto:<%= msg.email %>?subject=Re: <%= msg.subject %>" class="btn-sm btn-sm-primary"><i class="fas fa-reply"></i> Répondre</a>
+        <button class="btn-sm btn-sm-ghost mark-read" data-id="<%= msg.id %>" data-status="read"><i class="fas fa-check"></i> Marquer lu</button>
+        <button class="btn-sm btn-sm-success mark-replied" data-id="<%= msg.id %>" data-status="replied"><i class="fas fa-check-double"></i> Répondu</button>
+      </div>
+    </div>
+    <% }) %>
+    <% } else { %>
+    <div class="empty-state"><i class="fas fa-envelope"></i><p>Aucun message</p></div>
+    <% } %>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('.mark-read, .mark-replied').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    await fetch('/admin/messages/' + btn.dataset.id + '?_method=PUT', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ status: btn.dataset.status })
+    });
+    location.reload();
+  });
+});
+</script>

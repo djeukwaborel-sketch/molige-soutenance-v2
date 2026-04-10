@@ -1,0 +1,83 @@
+<%- layout('../layouts/main') %>
+<section class="auth-section">
+  <div class="auth-container">
+    <div class="auth-visual">
+      <div class="auth-visual-inner">
+        <img src="https://www.moligesarl.com/img/molige-icon.jpg" alt="MOLIGE" class="auth-logo-img" onerror="this.style.display='none'">
+        <h2>Rejoignez MOLIGE</h2>
+        <p>Créez votre compte et profitez d'une expérience d'achat professionnelle</p>
+        <div class="auth-features">
+          <div class="auth-feature"><i class="fas fa-check-circle"></i> Accès à toute la gamme VITAL & CANA</div>
+          <div class="auth-feature"><i class="fas fa-check-circle"></i> Tarifs professionnels</div>
+          <div class="auth-feature"><i class="fas fa-check-circle"></i> Commandes en ligne 24h/24</div>
+          <div class="auth-feature"><i class="fas fa-check-circle"></i> Notifications de stock et promo</div>
+        </div>
+      </div>
+    </div>
+    <div class="auth-form-area">
+      <div class="auth-form-inner">
+        <div class="auth-form-header">
+          <h1>Créer un compte</h1>
+          <p>Déjà inscrit ? <a href="/auth/login">Se connecter</a></p>
+        </div>
+        <form action="/auth/register" method="POST" class="auth-form" id="register-form">
+          <div class="form-group">
+            <label for="username">Nom complet / Entreprise</label>
+            <div class="input-wrap">
+              <i class="fas fa-user"></i>
+              <input type="text" id="username" name="username" placeholder="Jean Dupont ou Boulangerie XYZ" required minlength="2">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="email">Adresse email</label>
+            <div class="input-wrap">
+              <i class="fas fa-envelope"></i>
+              <input type="email" id="email" name="email" placeholder="votre@email.com" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="password">Mot de passe</label>
+            <div class="input-wrap">
+              <i class="fas fa-lock"></i>
+              <input type="password" id="password" name="password" placeholder="Minimum 6 caractères" required minlength="6">
+              <button type="button" class="toggle-password" data-target="password"><i class="fas fa-eye"></i></button>
+            </div>
+            <div class="password-strength" id="pwd-strength"></div>
+          </div>
+          <div class="form-group">
+            <label for="confirm_password">Confirmer le mot de passe</label>
+            <div class="input-wrap">
+              <i class="fas fa-lock"></i>
+              <input type="password" id="confirm_password" name="confirm_password" placeholder="Répétez votre mot de passe" required>
+              <button type="button" class="toggle-password" data-target="confirm_password"><i class="fas fa-eye"></i></button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" required> J'accepte les <a href="/contact" target="_blank">conditions d'utilisation</a>
+            </label>
+          </div>
+          <button type="submit" class="btn-auth-submit">
+            <span>Créer mon compte</span><i class="fas fa-user-plus"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+const pwdInput = document.getElementById('password');
+const strengthEl = document.getElementById('pwd-strength');
+pwdInput?.addEventListener('input', () => {
+  const val = pwdInput.value;
+  let strength = 0;
+  if (val.length >= 6) strength++;
+  if (val.length >= 10) strength++;
+  if (/[A-Z]/.test(val)) strength++;
+  if (/[0-9]/.test(val)) strength++;
+  if (/[^A-Za-z0-9]/.test(val)) strength++;
+  const labels = ['', 'Très faible', 'Faible', 'Moyen', 'Fort', 'Très fort'];
+  const colors = ['', '#e74c3c', '#e67e22', '#f1c40f', '#27ae60', '#16a085'];
+  strengthEl.innerHTML = val ? `<div class="pwd-bar"><div style="width:${strength*20}%;background:${colors[strength]}"></div></div><span style="color:${colors[strength]}">${labels[strength]}</span>` : '';
+});
+</script>

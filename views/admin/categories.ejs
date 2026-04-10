@@ -1,0 +1,63 @@
+<%- layout('../layouts/admin') %>
+<% currentPage = "categories" %>
+<% currentPage = 'categories'; breadcrumb = 'Catégories'; %> %>
+<div class="admin-page-header">
+  <div><h1>Catégories</h1></div>
+  <button class="btn-admin-primary" onclick="document.getElementById('new-cat-modal').classList.add('active')"><i class="fas fa-plus"></i> Nouvelle catégorie</button>
+</div>
+<div class="admin-card">
+  <div class="table-responsive">
+    <table class="admin-table">
+      <thead><tr><th>Icône</th><th>Nom</th><th>Slug</th><th>Statut</th><th>Actions</th></tr></thead>
+      <tbody>
+        <% categories.forEach(cat => { %>
+        <tr>
+          <td><i class="fas <%= cat.icon || 'fa-box' %>" style="font-size:1.5rem;color:var(--vert)"></i></td>
+          <td><strong><%= cat.name %></strong></td>
+          <td><code><%= cat.slug %></code></td>
+          <td><span class="badge-<%= cat.is_active ? 'active' : 'inactive' %>"><%= cat.is_active ? 'Active' : 'Inactive' %></span></td>
+          <td>
+            <div class="table-actions">
+              <button class="table-action" onclick="editCat(<%= JSON.stringify(cat) %>)"><i class="fas fa-pen"></i></button>
+              <form action="/admin/categories/<%= cat.id %>?_method=DELETE" method="POST" style="display:inline" onsubmit="return confirm('Désactiver ?')">
+                <button type="submit" class="table-action table-action-danger"><i class="fas fa-ban"></i></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- NEW CATEGORY MODAL -->
+<div class="admin-modal" id="new-cat-modal">
+  <div class="admin-modal-content">
+    <div class="admin-modal-header">
+      <h3 id="cat-modal-title">Nouvelle catégorie</h3>
+      <button onclick="this.closest('.admin-modal').classList.remove('active')"><i class="fas fa-times"></i></button>
+    </div>
+    <form action="/admin/categories" method="POST" id="cat-form">
+      <input type="hidden" name="_method" id="cat-method">
+      <div class="form-group"><label>Nom *</label><input type="text" name="name" id="cat-name" required class="admin-input"></div>
+      <div class="form-group"><label>Icône Font Awesome</label><input type="text" name="icon" id="cat-icon" class="admin-input" placeholder="fa-box"></div>
+      <div class="form-group"><label>Description</label><textarea name="description" id="cat-desc" class="admin-input" rows="3"></textarea></div>
+      <button type="submit" class="btn-admin-primary full-width">Enregistrer</button>
+    </form>
+  </div>
+</div>
+
+<script>
+function editCat(cat) {
+  document.getElementById('cat-modal-title').textContent = 'Modifier : ' + cat.name;
+  document.getElementById('cat-name').value = cat.name;
+  document.getElementById('cat-icon').value = cat.icon || '';
+  document.getElementById('cat-desc').value = cat.description || '';
+  const form = document.getElementById('cat-form');
+  form.action = '/admin/categories/' + cat.id;
+  document.getElementById('cat-method').value = 'PUT';
+  document.getElementById('new-cat-modal').classList.add('active');
+}
+document.querySelectorAll('.admin-modal').forEach(m => m.addEventListener('click', e => { if(e.target === m) m.classList.remove('active'); }));
+</script>

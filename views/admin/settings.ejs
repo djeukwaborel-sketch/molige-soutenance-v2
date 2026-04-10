@@ -1,0 +1,34 @@
+<%- layout('../layouts/admin') %>
+<% currentPage = "settings" %>
+<% currentPage = 'settings'; breadcrumb = 'Paramètres'; %> %>
+<div class="admin-page-header"><div><h1>Paramètres</h1></div></div>
+<div class="settings-grid">
+  <div class="admin-card">
+    <h3 class="card-title">Profil administrateur</h3>
+    <form action="/admin/settings" method="POST">
+      <div class="settings-avatar"><div class="settings-avatar-icon"><%= admin ? admin.username.charAt(0).toUpperCase() : 'A' %></div></div>
+      <div class="form-group"><label>Nom</label><input type="text" name="username" value="<%= admin ? admin.username : '' %>" required class="admin-input"></div>
+      <div class="form-group"><label>Email</label><input type="email" name="email" value="<%= admin ? admin.email : '' %>" required class="admin-input"></div>
+      <hr style="border-color:#eee;margin:24px 0">
+      <h4 style="margin-bottom:16px;color:var(--text-dark)">Changer le mot de passe</h4>
+      <div class="form-group"><label>Mot de passe actuel</label><input type="password" name="current_password" class="admin-input" placeholder="Laissez vide si inchangé"></div>
+      <div class="form-group"><label>Nouveau mot de passe</label><input type="password" name="new_password" class="admin-input" placeholder="Minimum 6 caractères"></div>
+      <button type="submit" class="btn-admin-primary">Sauvegarder</button>
+    </form>
+  </div>
+  <div class="admin-card">
+    <h3 class="card-title">Informations du site</h3>
+    <div class="settings-info-item"><span>Version</span><strong>2.0.0</strong></div>
+    <div class="settings-info-item"><span>Framework</span><strong>Node.js + Express</strong></div>
+    <div class="settings-info-item"><span>Base de données</span><strong>MySQL (Railway)</strong></div>
+    <div class="settings-info-item"><span>Hébergement</span><strong>Railway</strong></div>
+    <div class="settings-info-item"><span>Environnement</span><strong><%= typeof process !== 'undefined' ? (process.env.NODE_ENV || 'development') : '—' %></strong></div>
+    <hr style="border-color:#eee;margin:24px 0">
+    <h4 style="margin-bottom:16px">Actions rapides</h4>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <a href="/" target="_blank" class="btn-admin-ghost"><i class="fas fa-external-link-alt"></i> Voir le site</a>
+      <a href="/admin/products/new" class="btn-admin-secondary"><i class="fas fa-plus"></i> Nouveau produit</a>
+      <a href="/admin/orders" class="btn-admin-ghost"><i class="fas fa-shopping-cart"></i> Gérer les commandes</a>
+    </div>
+  </div>
+</div>

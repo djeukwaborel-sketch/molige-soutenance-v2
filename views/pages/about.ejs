@@ -1,0 +1,90 @@
+<%- layout('../layouts/main') %>
+<% currentPage = "about" %>
+<section class="about-hero">
+  <div class="about-hero-overlay"></div>
+  <div class="container about-hero-content">
+    <div class="about-hero-label">Notre histoire</div>
+    <h1>À propos de MOLIGE</h1>
+    <p>Depuis 1989, partenaire de confiance des professionnels de la boulangerie et pâtisserie au Cameroun.</p>
+  </div>
+</section>
+
+<section class="about-section">
+  <div class="container">
+    <div class="about-intro-grid">
+      <div class="about-intro-text">
+        <div class="section-label">Notre mission</div>
+        <h2>Accompagner les artisans du goût</h2>
+        <p>MOLIGE SARL est née d'une passion pour la qualité et d'un engagement profond envers les professionnels de la boulangerie, pâtisserie et restauration du Cameroun.</p>
+        <p>Depuis plus de 35 ans, nous sélectionnons et distribuons des ingrédients professionnels — améliorants VITAL, levures chimiques, sirops CANA, confitures artisanales — qui font la différence dans vos créations.</p>
+        <p>Notre philosophie : offrir des produits de qualité professionnelle à des prix accessibles, avec un service client de proximité.</p>
+        <div class="about-cta-row">
+          <a href="/shop" class="btn-primary">Découvrir nos produits</a>
+          <a href="/contact" class="btn-ghost">Nous contacter</a>
+        </div>
+      </div>
+      <div class="about-intro-image">
+        <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&q=80" alt="Boulangerie professionnelle" onerror="this.style.display='none'">
+        <div class="about-badge-float">
+          <span class="about-badge-number">35+</span>
+          <span>ans d'expérience</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="about-values">
+  <div class="container">
+    <div class="section-head centered">
+      <div class="section-label">Ce qui nous guide</div>
+      <h2 class="section-title">Nos valeurs</h2>
+    </div>
+    <div class="values-grid">
+      <div class="value-card">
+        <div class="value-icon"><i class="fas fa-award"></i></div>
+        <h3>Excellence</h3>
+        <p>Chaque produit de notre gamme est rigoureusement sélectionné pour répondre aux standards les plus élevés de l'industrie.</p>
+      </div>
+      <div class="value-card">
+        <div class="value-icon"><i class="fas fa-handshake"></i></div>
+        <h3>Confiance</h3>
+        <p>Des relations durables basées sur l'honnêteté, la transparence et le respect de nos engagements envers chaque client.</p>
+      </div>
+      <div class="value-card">
+        <div class="value-icon"><i class="fas fa-lightbulb"></i></div>
+        <h3>Innovation</h3>
+        <p>Nous suivons constamment les évolutions du secteur pour proposer les meilleures solutions à nos clients professionnels.</p>
+      </div>
+      <div class="value-card">
+        <div class="value-icon"><i class="fas fa-leaf"></i></div>
+        <h3>Proximité</h3>
+        <p>Un service local, humain et réactif. Nous sommes là pour vous accompagner au quotidien dans vos activités.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="about-stats">
+  <div class="container">
+    <div class="about-stats-grid">
+      <div class="about-stat"><div class="about-stat-number">1989</div><div class="about-stat-label">Année de création</div></div>
+      <div class="about-stat"><div class="about-stat-number">500+</div><div class="about-stat-label">Clients fidèles</div></div>
+      <div class="about-stat"><div class="about-stat-number">50+</div><div class="about-stat-label">Produits référencés</div></div>
+      <div class="about-stat"><div class="about-stat-number">35+</div><div class="about-stat-label">Ans d'expertise</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="about-cta-section">
+  <div class="container">
+    <div class="about-cta-card">
+      <h2>Prêt à travailler ensemble ?</h2>
+      <p>Rejoignez les centaines de professionnels qui font confiance à MOLIGE pour leurs approvisionnements.</p>
+      <div class="about-cta-buttons">
+        <a href="/shop" class="btn-hero-primary">Voir notre catalogue</a>
+        <a href="https://wa.me/<%= whatsappNumber %>" target="_blank" class="btn-whatsapp-about"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,97 @@
+<%- layout('../layouts/main') %>
+<% currentPage = "shop" %>
+<div class="shop-layout container">
+  <!-- SIDEBAR FILTERS -->
+  <aside class="shop-sidebar" id="shop-sidebar">
+    <div class="sidebar-header-shop">
+      <h3>Filtres</h3>
+      <button class="sidebar-clear" onclick="window.location='/shop'">Réinitialiser</button>
+    </div>
+    <form action="/shop" method="GET" id="filter-form">
+      <% if (query.q) { %><input type="hidden" name="q" value="<%= query.q %>"><% } %>
+      
+      <div class="filter-section">
+        <h4 class="filter-title">Catégories</h4>
+        <div class="filter-options">
+          <label class="filter-option"><input type="radio" name="category" value="" <%= !query.category ? 'checked' : '' %> onchange="this.form.submit()"> Toutes</label>
+          <% categories.forEach(cat => { %>
+          <label class="filter-option">
+            <input type="radio" name="category" value="<%= cat.id %>" <%= query.category == cat.id ? 'checked' : '' %> onchange="this.form.submit()">
+            <i class="fas <%= cat.icon %>"></i> <%= cat.name %>
+          </label>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <h4 class="filter-title">Prix (CFA)</h4>
+        <div class="price-inputs">
+          <input type="number" name="min_price" placeholder="Min" value="<%= query.min_price || '' %>" class="price-input">
+          <span>—</span>
+          <input type="number" name="max_price" placeholder="Max" value="<%= query.max_price || '' %>" class="price-input">
+        </div>
+        <button type="submit" class="btn-filter-apply">Appliquer</button>
+      </div>
+
+      <div class="filter-section">
+        <h4 class="filter-title">Trier par</h4>
+        <select name="sort" class="filter-select" onchange="this.form.submit()">
+          <option value="" <%= !query.sort ? 'selected' : '' %>>Par défaut</option>
+          <option value="price_asc" <%= query.sort === 'price_asc' ? 'selected' : '' %>>Prix croissant</option>
+          <option value="price_desc" <%= query.sort === 'price_desc' ? 'selected' : '' %>>Prix décroissant</option>
+          <option value="rating" <%= query.sort === 'rating' ? 'selected' : '' %>>Meilleures notes</option>
+          <option value="newest" <%= query.sort === 'newest' ? 'selected' : '' %>>Nouveautés</option>
+        </select>
+      </div>
+    </form>
+  </aside>
+
+  <!-- MAIN SHOP -->
+  <div class="shop-main">
+    <div class="shop-toolbar">
+      <div class="shop-results">
+        <% if (query.q) { %><span>Résultats pour "<strong><%= query.q %></strong>" — </span><% } %>
+        <strong><%= count %></strong> produit<%= count !== 1 ? 's' : '' %> trouvé<%= count !== 1 ? 's' : '' %>
+      </div>
+      <button class="filter-toggle-mobile" id="filter-toggle">
+        <i class="fas fa-sliders-h"></i> Filtres
+      </button>
+    </div>
+
+    <% if (products && products.length) { %>
+    <div class="products-grid">
+      <% products.forEach((p, i) => { %>
+      <%- include('../partials/product-card', { product: p, index: i }) %>
+      <% }) %>
+    </div>
+
+    <!-- PAGINATION -->
+    <% if (pages > 1) { %>
+    <div class="pagination">
+      <% if (page > 1) { %>
+        <a href="?<%= new URLSearchParams({...query, page: page-1}).toString() %>" class="page-btn"><i class="fas fa-chevron-left"></i></a>
+      <% } %>
+      <% for(let p = Math.max(1, page-2); p <= Math.min(pages, page+2); p++) { %>
+        <a href="?<%= new URLSearchParams({...query, page: p}).toString() %>" class="page-btn <%= p === page ? 'active' : '' %>"><%= p %></a>
+      <% } %>
+      <% if (page < pages) { %>
+        <a href="?<%= new URLSearchParams({...query, page: page+1}).toString() %>" class="page-btn"><i class="fas fa-chevron-right"></i></a>
+      <% } %>
+    </div>
+    <% } %>
+    <% } else { %>
+    <div class="empty-state">
+      <i class="fas fa-search"></i>
+      <h3>Aucun produit trouvé</h3>
+      <p>Essayez de modifier vos filtres ou votre recherche.</p>
+      <a href="/shop" class="btn-primary">Voir tous les produits</a>
+    </div>
+    <% } %>
+  </div>
+</div>
+
+<script>
+const filterToggle = document.getElementById('filter-toggle');
+const sidebar = document.getElementById('shop-sidebar');
+filterToggle?.addEventListener('click', () => sidebar.classList.toggle('sidebar-open'));
+</script>

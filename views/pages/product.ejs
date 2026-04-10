@@ -1,0 +1,232 @@
+<%- layout('../layouts/main') %>
+<% const fp = Math.round(product.price * (1 - (product.discount||0)/100)); %>
+<div class="container product-page">
+
+  <!-- BREADCRUMB -->
+  <nav class="breadcrumb-trail">
+    <a href="/">Accueil</a> <i class="fas fa-chevron-right"></i>
+    <a href="/shop">Boutique</a> <i class="fas fa-chevron-right"></i>
+    <% if (product.Category) { %><a href="/shop?category=<%= product.category_id %>"><%= product.Category.name %></a> <i class="fas fa-chevron-right"></i><% } %>
+    <span><%= product.name %></span>
+  </nav>
+
+  <!-- PRODUCT MAIN -->
+  <div class="product-detail-grid">
+    <div class="product-detail-image">
+      <div class="product-main-img">
+        <img src="<%= product.image_url || 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600' %>" 
+             alt="<%= product.name %>" id="main-product-img"
+             onerror="this.src='https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600'">
+      </div>
+      <% if (product.badge) { %>
+        <div class="product-detail-badge"><%= product.badge %></div>
+      <% } %>
+    </div>
+
+    <div class="product-detail-info">
+      <% if (product.Category) { %><div class="product-category-tag"><%= product.Category.name %></div><% } %>
+      <h1 class="product-detail-name"><%= product.name %></h1>
+      
+      <div class="product-detail-rating">
+        <% for(let i=1;i<=5;i++) { %><i class="fas fa-star <%= i<=Math.round(product.rating||0) ? 'filled' : '' %>"></i><% } %>
+        <span class="rating-val"><%= product.rating || '–' %>/5</span>
+        <span class="reviews-count">(<%= product.reviews_count || 0 %> avis)</span>
+      </div>
+
+      <div class="product-detail-price">
+        <span class="price-main"><%= fp.toLocaleString() %> CFA</span>
+        <% if (product.discount > 0) { %>
+          <span class="price-old"><%= parseInt(product.price).toLocaleString() %> CFA</span>
+          <span class="price-save">Économie : <%= (product.price - fp).toFixed(0) %> CFA (-<%= product.discount %>%)</span>
+        <% } %>
+      </div>
+
+      <div class="product-detail-desc">
+        <p><%= product.description %></p>
+      </div>
+
+      <div class="product-detail-meta">
+        <% if (product.sku) { %><div class="meta-item"><span>Référence :</span> <%= product.sku %></div><% } %>
+        <% if (product.weight) { %><div class="meta-item"><span>Poids :</span> <%= product.weight %></div><% } %>
+        <div class="meta-item">
+          <span>Stock :</span>
+          <% if (product.stock <= 0) { %>
+            <strong style="color:var(--rouge)">Rupture de stock</strong>
+          <% } else if (product.stock <= product.stock_critical) { %>
+            <strong style="color:#e67e22">Stock limité (<%= product.stock %> restants)</strong>
+          <% } else { %>
+            <strong style="color:var(--vert)">En stock (<%= product.stock %> disponibles)</strong>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="product-add-section">
+        <div class="quantity-selector">
+          <button class="qty-btn" id="qty-minus"><i class="fas fa-minus"></i></button>
+          <input type="number" id="product-qty" value="1" min="1" max="<%= product.stock %>" readonly>
+          <button class="qty-btn" id="qty-plus"><i class="fas fa-plus"></i></button>
+        </div>
+        <button class="btn-add-to-cart-detail" 
+                id="add-to-cart-detail"
+                data-id="<%= product.id %>"
+                data-name="<%= product.name %>"
+                data-price="<%= product.price %>"
+                data-discount="<%= product.discount || 0 %>"
+                data-stock="<%= product.stock %>"
+                data-img="<%= product.image_url %>"
+                <%= product.stock <= 0 ? 'disabled' : '' %>>
+          <i class="fas fa-cart-plus"></i>
+          <%= product.stock <= 0 ? 'Indisponible' : 'Ajouter au panier' %>
+        </button>
+        <button class="btn-wishlist-detail" id="wishlist-detail-btn" data-id="<%= product.id %>">
+          <i class="far fa-heart"></i>
+        </button>
+      </div>
+
+      <!-- WHATSAPP ORDER -->
+      <a href="https://wa.me/<%= whatsappNumber %>?text=Bonjour%2C%20je%20souhaite%20commander%20<%= encodeURIComponent(product.name) %>" 
+         class="btn-whatsapp-order" target="_blank">
+        <i class="fab fa-whatsapp"></i> Commander via WhatsApp
+      </a>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="product-tabs">
+    <div class="tabs-nav">
+      <button class="tab-btn active" data-tab="desc">Description</button>
+      <button class="tab-btn" data-tab="reviews">Avis clients (<%= product.Reviews ? product.Reviews.length : 0 %>)</button>
+      <button class="tab-btn" data-tab="shipping">Livraison</button>
+    </div>
+    <div class="tabs-content">
+      <div class="tab-pane active" id="tab-desc">
+        <p><%= product.description %></p>
+      </div>
+      <div class="tab-pane" id="tab-reviews">
+        <% if (product.Reviews && product.Reviews.length) { %>
+          <div class="reviews-list">
+            <% product.Reviews.forEach(r => { %>
+            <div class="review-item">
+              <div class="review-header">
+                <div class="review-user-avatar"><%= r.User ? r.User.username.charAt(0).toUpperCase() : '?' %></div>
+                <div>
+                  <div class="review-user-name"><%= r.User ? r.User.username : 'Client' %></div>
+                  <div class="review-stars">
+                    <% for(let i=1;i<=5;i++) { %><i class="fas fa-star <%= i<=r.rating ? 'filled' : '' %>"></i><% } %>
+                  </div>
+                </div>
+                <div class="review-date"><%= new Date(r.created_at).toLocaleDateString('fr-FR') %></div>
+              </div>
+              <% if (r.title) { %><div class="review-title"><%= r.title %></div><% } %>
+              <p class="review-content"><%= r.content %></p>
+            </div>
+            <% }) %>
+          </div>
+        <% } else { %>
+          <div class="empty-state small"><i class="fas fa-star"></i><p>Aucun avis pour le moment. Soyez le premier !</p></div>
+        <% } %>
+
+        <!-- Add review -->
+        <% if (user) { %>
+        <div class="add-review-form">
+          <h4>Laisser un avis</h4>
+          <form action="/account/review" method="POST">
+            <input type="hidden" name="product_id" value="<%= product.id %>">
+            <input type="hidden" name="product_slug" value="<%= product.slug %>">
+            <div class="form-group">
+              <label>Note</label>
+              <div class="star-rating-input" id="star-input">
+                <% for(let i=1;i<=5;i++) { %><i class="fas fa-star" data-val="<%= i %>"></i><% } %>
+              </div>
+              <input type="hidden" name="rating" id="rating-val" value="5">
+            </div>
+            <div class="form-group">
+              <label>Titre (optionnel)</label>
+              <input type="text" name="title" placeholder="Résumez votre avis" class="form-input">
+            </div>
+            <div class="form-group">
+              <label>Commentaire</label>
+              <textarea name="content" rows="4" required class="form-input" placeholder="Partagez votre expérience..."></textarea>
+            </div>
+            <button type="submit" class="btn-primary">Soumettre l'avis</button>
+          </form>
+        </div>
+        <% } else { %>
+        <p class="review-login-note"><a href="/auth/login">Connectez-vous</a> pour laisser un avis.</p>
+        <% } %>
+      </div>
+      <div class="tab-pane" id="tab-shipping">
+        <div class="shipping-info">
+          <div class="shipping-item"><i class="fas fa-truck"></i><div><strong>Livraison à Douala</strong><p>Livraison disponible dans toute la ville de Douala et environs. Délai : 24–48h ouvrés.</p></div></div>
+          <div class="shipping-item"><i class="fas fa-money-bill"></i><div><strong>Frais de livraison</strong><p>Frais calculés selon la zone de livraison. Livraison gratuite dès 50 000 CFA d'achat.</p></div></div>
+          <div class="shipping-item"><i class="fab fa-whatsapp"></i><div><strong>Commande WhatsApp</strong><p>Vous pouvez aussi passer votre commande directement sur WhatsApp au +237 620 089 548.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RELATED PRODUCTS -->
+  <% if (related && related.length) { %>
+  <section class="related-products">
+    <h2 class="section-title">Produits similaires</h2>
+    <div class="products-grid">
+      <% related.forEach((p, i) => { %>
+      <%- include('../partials/product-card', { product: p, index: i }) %>
+      <% }) %>
+    </div>
+  </section>
+  <% } %>
+</div>
+
+<script>
+// Quantity
+const qtyInput = document.getElementById('product-qty');
+const maxStock = <%= product.stock %>;
+document.getElementById('qty-minus')?.addEventListener('click', () => { if(qtyInput.value > 1) qtyInput.value--; });
+document.getElementById('qty-plus')?.addEventListener('click', () => { if(qtyInput.value < maxStock) qtyInput.value++; });
+
+// Add to cart
+document.getElementById('add-to-cart-detail')?.addEventListener('click', function() {
+  const qty = parseInt(qtyInput.value);
+  const { id, name, price, discount, stock, img } = this.dataset;
+  if (window.addToCart) window.addToCart(id, name, parseFloat(price), parseInt(discount), parseInt(stock), img, qty);
+});
+
+// Wishlist
+document.getElementById('wishlist-detail-btn')?.addEventListener('click', async function() {
+  const res = await fetch('/account/wishlist/toggle', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ product_id: this.dataset.id }) });
+  const data = await res.json();
+  if (data.success) {
+    this.querySelector('i').className = data.action === 'added' ? 'fas fa-heart' : 'far fa-heart';
+    window.showToast && window.showToast(data.action === 'added' ? 'Ajouté aux favoris !' : 'Retiré des favoris', data.action === 'added' ? 'success' : 'info');
+  } else {
+    window.location.href = '/auth/login';
+  }
+});
+
+// Tabs
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn, .tab-pane').forEach(el => el.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab)?.classList.add('active');
+  });
+});
+
+// Star rating input
+const stars = document.querySelectorAll('#star-input .fa-star');
+const ratingVal = document.getElementById('rating-val');
+stars.forEach(s => {
+  s.addEventListener('click', () => {
+    const val = parseInt(s.dataset.val);
+    ratingVal && (ratingVal.value = val);
+    stars.forEach((st, i) => st.classList.toggle('filled', i < val));
+  });
+  s.addEventListener('mouseover', () => stars.forEach((st, i) => st.classList.toggle('filled', i < parseInt(s.dataset.val))));
+});
+document.getElementById('star-input')?.addEventListener('mouseleave', () => {
+  const val = parseInt(ratingVal?.value || 5);
+  stars.forEach((st, i) => st.classList.toggle('filled', i < val));
+});
+stars.forEach((s, i) => i < 5 && s.classList.add('filled'));
+</script>

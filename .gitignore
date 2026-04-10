@@ -1,0 +1,10 @@
+node_modules/
+*.log
+npm-debug.log*
+.DS_Store
+public/uploads/*
+!public/uploads/.keep
+dist/
+*.zip
+# Décommentez la ligne suivante pour ignorer .env en production
+# .env

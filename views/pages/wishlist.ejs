@@ -1,0 +1,34 @@
+<%- layout('../layouts/main') %>
+<div class="container account-layout">
+  <aside class="account-sidebar">
+    <div class="account-user-card">
+      <div class="account-avatar"><%= user.username.charAt(0).toUpperCase() %></div>
+      <div class="account-user-name"><%= user.username %></div>
+    </div>
+    <nav class="account-nav">
+      <a href="/account" class="acc-link"><i class="fas fa-home"></i> Tableau de bord</a>
+      <a href="/account/orders" class="acc-link"><i class="fas fa-box"></i> Mes commandes</a>
+      <a href="/account/wishlist" class="acc-link active"><i class="fas fa-heart"></i> Favoris</a>
+      <a href="/auth/logout" class="acc-link acc-logout"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+    </nav>
+  </aside>
+  <div class="account-main">
+    <h1 class="page-title">Ma liste de souhaits</h1>
+    <% if (wishlist && wishlist.length) { %>
+    <div class="products-grid">
+      <% wishlist.forEach((w, i) => { %>
+      <% if (w.Product) { %>
+      <%- include('../partials/product-card', { product: w.Product, index: i }) %>
+      <% } %>
+      <% }) %>
+    </div>
+    <% } else { %>
+    <div class="empty-state">
+      <i class="fas fa-heart-broken"></i>
+      <h2>Votre liste est vide</h2>
+      <p>Ajoutez des produits à vos favoris en cliquant sur <i class="far fa-heart"></i></p>
+      <a href="/shop" class="btn-primary">Explorer la boutique</a>
+    </div>
+    <% } %>
+  </div>
+</div>
